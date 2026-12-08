@@ -1,7 +1,7 @@
-; Script de Inno Setup para Pultec-1A Lilac Pro v3.0 (VST3 64-bit)
+; Script de Inno Setup para Pultec-1A Lilac Pro v3.1 (VST3 64-bit)
 [Setup]
 AppName=Pultec-1A Lilac Pro
-AppVersion=3.0.0
+AppVersion=3.1.0
 AppPublisher=Lilac Audio
 DefaultDirName={commoncf64}\VST3
 DefaultGroupName=Lilac Audio
@@ -10,7 +10,7 @@ AllowNoIcons=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=dist
-OutputBaseFilename=Instalador_Pultec-1A_Lilac_Pro_v3.0_x64
+OutputBaseFilename=Instalador_Pultec-1A_Lilac_Pro_v3.1_x64
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern

@@ -1,0 +1,55 @@
+name: Build Pultec-1A Lilac Pro VST3 + Installer EXE (Windows x64)
+
+on:
+  push:
+    branches: [ "**" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-vst3-and-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure CMake & JUCE 8 (x64)
+        shell: pwsh
+        run: |
+          cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build Pultec-1A Lilac Pro VST3 (Release)
+        shell: pwsh
+        run: |
+          cmake --build build --config Release --target PultecLilacPro_VST3
+
+      - name: Verify and zip VST3 bundle
+        shell: pwsh
+        run: |
+          $vst3Path = "build\PultecLilacPro_artefacts\Release\VST3\Pultec-1A Lilac Pro.vst3"
+          if (-not (Test-Path $vst3Path)) {
+            throw "No se encontro el bundle VST3 compilado en $vst3Path"
+          }
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          Compress-Archive -Path $vst3Path -DestinationPath "dist\Pultec-1A_Lilac_Pro_v3.0_Windows_VST3_x64.zip" -Force
+
+      - name: Build Inno Setup .EXE Installer (64-bit)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          & $iscc "Crear_Instalador_Pultec.iss"
+
+      - name: Upload VST3 & EXE Installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pultec-1A-Lilac-Pro-v3.0-Windows-x64-Installer-and-VST3
+          path: |
+            dist\Instalador_Pultec-1A_Lilac_Pro_v3.0_x64.exe
+            dist\Pultec-1A_Lilac_Pro_v3.0_Windows_VST3_x64.zip

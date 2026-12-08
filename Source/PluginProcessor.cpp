@@ -381,7 +381,7 @@ void PultecLilacProAudioProcessor::rebuildLinearPhaseIR()
         "meqHighPeakFreq", "meqHighPeak", "analogTolerance", "stereoMode"
     };
     for (auto* id : eqIds)
-        hashFloat (*apvts.getRawParameterValue (id));
+        hashFloat (apvts.getRawParameterValue (id)->load());
 
     if (h == lastParamHash) return;
     lastParamHash = h;

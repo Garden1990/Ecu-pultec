@@ -47,11 +47,16 @@ private:
     juce::TextButton resetAllBtn { "Reset" };
     juce::TextButton slotABtn { "A" }, slotBBtn { "B" }, copyABBtn { "A > B" };
     juce::TextButton undoBtn { "Deshacer" }, redoBtn { "Rehacer" };
-    juce::ComboBox smartTargetBox;
+    juce::ComboBox smartTargetBox, smartTimeBox;
     juce::TextButton smartAssistBtn { "SMART ASSIST" };
 
-    juce::ComboBox phaseModeBox, stereoModeBox, hpfBox, lpfBox, soloBandBox;
+    juce::ComboBox phaseModeBox, stereoModeBox, soloBandBox;
     juce::ToggleButton showPreSpectrumBtn { "Espectro Pre/Post" };
+
+    // Seccion dedicada de filtros HPF / LPF (HLF-3C)
+    juce::Slider hpfFreqSlider, lpfFreqSlider;
+    juce::Label hpfFreqLabel, lpfFreqLabel;
+    juce::ComboBox hpfSlopeBox, lpfSlopeBox;
 
     juce::Slider inputSlider, outputSlider, tubeDriveSlider, toleranceSlider, mixSlider;
     juce::Label inputLabel, outputLabel, tubeDriveLabel, toleranceLabel, mixLabel;
@@ -83,11 +88,13 @@ private:
     using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
     std::unique_ptr<ButtonAtt> bypassAtt, gainMatchAtt, meqActiveAtt;
+    std::unique_ptr<SliderAtt> hpfFreqAtt, lpfFreqAtt;
+    std::unique_ptr<ComboAtt> hpfSlopeAtt, lpfSlopeAtt;
     std::unique_ptr<SliderAtt> inputAtt, outputAtt, tubeAtt, tolAtt, mixAtt;
     std::unique_ptr<SliderAtt> lowBoostAtt, lowAttenAtt, highBoostAtt, highBwAtt, highAttenAtt;
     std::unique_ptr<SliderAtt> meqLowAtt, meqDipAtt, meqHighAtt;
     std::unique_ptr<ComboAtt> lowFreqAtt, highFreqAtt, highAttenSelAtt, meqLowFreqAtt, meqDipFreqAtt, meqHighFreqAtt;
-    std::unique_ptr<ComboAtt> phaseAtt, stereoAtt, hpfAtt, lpfAtt, soloAtt, analogModeAtt, osAtt, headroomAtt;
+    std::unique_ptr<ComboAtt> phaseAtt, stereoAtt, soloAtt, analogModeAtt, osAtt, headroomAtt;
 
     float currentInDb = -60.0f;
     float currentOutDb = -60.0f;

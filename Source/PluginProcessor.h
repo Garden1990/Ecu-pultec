@@ -47,7 +47,7 @@ public:
     bool loadUserPreset (const juce::File& file, const std::vector<juce::String>& lockedParamIDs);
     juce::Array<juce::File> getUserPresetFiles() const;
 
-    void startSmartAnalysis (int targetInstrumentType);
+    void startSmartAnalysis (int targetInstrumentType, int durationSeconds = 3);
     bool isAnalyzing() const { return analyzing.load(); }
     float getAnalysisProgress() const { return analysisProgress.load(); }
 
@@ -65,8 +65,8 @@ public:
     void getMagnitudeResponseCurve (std::vector<float>& frequencies, std::vector<float>& magnitudesDb);
     void getSpectrumData (std::array<float, 64>& outPreBins, std::array<float, 64>& outPostBins) const;
 
-    int savedEditorWidth = 1120;
-    int savedEditorHeight = 740;
+    int savedEditorWidth = 1140;
+    int savedEditorHeight = 760;
 
     juce::AudioProcessorValueTreeState apvts;
     juce::UndoManager undoManager;
@@ -79,7 +79,9 @@ private:
     struct ChannelFilters
     {
         juce::dsp::IIR::Filter<float> hpf1;
+        juce::dsp::IIR::Filter<float> hpf2;
         juce::dsp::IIR::Filter<float> lpf1;
+        juce::dsp::IIR::Filter<float> lpf2;
         juce::dsp::IIR::Filter<float> lowBoostShelf;
         juce::dsp::IIR::Filter<float> lowAttenShelf;
         juce::dsp::IIR::Filter<float> highBoostBell;

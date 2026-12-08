@@ -51,8 +51,8 @@ void VintageKnobLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y, 
 PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLilacProAudioProcessor& p)
     : AudioProcessorEditor (&p), audioProcessor (p)
 {
-    boundsConstrainer.setSizeLimits (896, 592, 1680, 1110);
-    boundsConstrainer.setFixedAspectRatio (1120.0 / 740.0);
+    boundsConstrainer.setSizeLimits (912, 608, 1710, 1140);
+    boundsConstrainer.setFixedAspectRatio (1140.0 / 760.0);
     setResizable (true, true);
     setSize (audioProcessor.savedEditorWidth, audioProcessor.savedEditorHeight);
 
@@ -67,6 +67,7 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
     auto blueAccent  = juce::Colour (0xff5e81ac);
     auto goldAccent  = juce::Colour (0xffebcb8b);
     auto cyanAccent  = juce::Colour (0xff88c0d0);
+    auto greenAccent = juce::Colour (0xffa3be8c);
 
     addAndMakeVisible (bypassBtn);
     bypassAtt = std::make_unique<ButtonAtt> (audioProcessor.apvts, "bypass", bypassBtn);
@@ -77,7 +78,7 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
     addAndMakeVisible (savePresetBtn);
     savePresetBtn.onClick = [this] { promptSaveUserPreset(); };
     populatePresetsMenu();
-    registerHelp (&presetCategoryBox, "CATEGORIA DE PRESETS: Filtra ajustes por instrumento (usa la rueda del raton para cambiar rapido).");
+    registerHelp (&presetCategoryBox, "CATEGORIA DE PRESETS: Filtra los 28 ajustes por instrumento (usa la rueda del raton para cambiar rapido).");
     registerHelp (&presetItemBox, "SELECTOR DE PRESET: Carga un ajuste calibrado (puedes recorrerlos con la rueda del raton).");
     registerHelp (&savePresetBtn, "GUARDAR PRESET: Guarda tu configuracion actual como un preset propio en Documentos/Lilac Audio.");
 
@@ -109,11 +110,22 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
     addAndMakeVisible (smartTargetBox);
     smartTargetBox.addItemList ({ "Voz", "Bombo / Bajo", "Guitarras", "Mix Bus / Master" }, 1);
     smartTargetBox.setSelectedId (1);
+    registerHelp (&smartTargetBox, "TIPO DE PISTA (Smart Assist): Indica que instrumento suena para calibrar el analisis espectral.");
+
+    addAndMakeVisible (smartTimeBox);
+    for (int s = 1; s <= 15; ++s)
+        smartTimeBox.addItem (juce::String (s) + "s", s);
+    smartTimeBox.setSelectedId (3, juce::dontSendNotification);
+    registerHelp (&smartTimeBox, "TIEMPO DE ANALISIS (1s - 15s): Elige cuantos segundos escuchara el plugin para estabilizar la autodeteccion.");
+
     addAndMakeVisible (smartAssistBtn);
     smartAssistBtn.setColour (juce::TextButton::buttonColourId, lilacAccent.darker (0.2f));
-    smartAssistBtn.onClick = [this] { audioProcessor.startSmartAnalysis (smartTargetBox.getSelectedId() - 1); };
-    registerHelp (&smartTargetBox, "TIPO DE PISTA (Smart Assist): Indica que instrumento suena para calibrar el analisis espectral.");
-    registerHelp (&smartAssistBtn, "SMART ASSIST: Escucha 2,5 segundos de audio, analiza el espectro y ajusta filtros, fase y tono automaticamente.");
+    smartAssistBtn.onClick = [this]
+    {
+        int secs = smartTimeBox.getSelectedId();
+        audioProcessor.startSmartAnalysis (smartTargetBox.getSelectedId() - 1, secs > 0 ? secs : 3);
+    };
+    registerHelp (&smartAssistBtn, "SMART ASSIST: Escucha de 1 a 15 segundos de audio, analiza el espectro y ajusta filtros y tono automaticamente.");
 
     setupCombo (phaseModeBox, { "Fase: Zero Latency", "Fase: Natural (HQ)", "Fase: Lineal (Master)" },
                 "MODO DE FASE: Zero Latency (inmediato), Natural Phase (sin deformacion en agudos) o Fase Lineal (cero desfase para buses/master).");
@@ -123,14 +135,6 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                 "ESTEREO / MID-SIDE: Procesa estereo normal, solo centro (Mid), solo lados (Side) o graves en Mid y agudos en Side.");
     stereoAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "stereoMode", stereoModeBox);
 
-    setupCombo (hpfBox, { "HPF: Desactivado", "HPF: 20 Hz", "HPF: 30 Hz", "HPF: 40 Hz", "HPF: 50 Hz", "HPF: 70 Hz", "HPF: 100 Hz" },
-                "FILTRO PASO-ALTO (HLF-3C): Corte musical de 12 dB/oct para limpiar subgraves innecesarios antes de entrar a las valvulas.");
-    hpfAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "hpfFreq", hpfBox);
-
-    setupCombo (lpfBox, { "LPF: Desactivado", "LPF: 18 kHz", "LPF: 15 kHz", "LPF: 12 kHz", "LPF: 10 kHz", "LPF: 8 kHz" },
-                "FILTRO PASO-BAJO (HLF-3C): Corte suave de 12 dB/oct para domar asperezas digitales en los extremos agudos.");
-    lpfAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "lpfFreq", lpfBox);
-
     setupCombo (soloBandBox, { "Escucha: Normal", "Solo: Graves", "Solo: Medios", "Solo: Agudos" },
                 "ESCUCHA AISLADA DE BANDA: Permite oir unicamente el efecto aplicado en Graves, Medios o Agudos.");
     soloAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "soloBand", soloBandBox);
@@ -139,6 +143,50 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
     showPreSpectrumBtn.setToggleState (true, juce::dontSendNotification);
     registerHelp (&showPreSpectrumBtn, "ESPECTRO PRE / POST EQ: Muestra la senal original (gris tenue) superpuesta a la senal procesada (cian).");
 
+    // --- CONTROLES DEDICADOS HPF / LPF (HLF-3C) ---
+    setupKnob (hpfFreqSlider, hpfFreqLabel, "HPF (CORTE GRAVE)",
+               "FILTRO PASO-ALTO (20 Hz - 350 Hz): Corta subgraves innecesarios antes de entrar a las valvulas (20 Hz = Off).",
+               20.0, greenAccent);
+    hpfFreqSlider.textFromValueFunction = [] (double val)
+    {
+        if (val <= 20.5) return juce::String ("OFF");
+        return juce::String (juce::roundToInt (val)) + " Hz";
+    };
+    hpfFreqSlider.valueFromTextFunction = [] (const juce::String& text)
+    {
+        if (text.trim().equalsIgnoreCase ("OFF")) return 20.0;
+        return text.getDoubleValue();
+    };
+    hpfFreqSlider.updateText();
+    hpfFreqAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "hpfFreqHz", hpfFreqSlider);
+
+    setupCombo (hpfSlopeBox, { "6 dB/oct", "12 dB/oct", "18 dB/oct", "24 dB/oct" },
+                "PENDIENTE HPF (6 a 24 dB/oct): 6-12 dB/oct es suave y musical; 18-24 dB/oct limpia de forma quirurgica.");
+    hpfSlopeAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "hpfSlope", hpfSlopeBox);
+
+    setupKnob (lpfFreqSlider, lpfFreqLabel, "LPF (CORTE AGUDO)",
+               "FILTRO PASO-BAJO (20 kHz - 3 kHz): Suaviza asperezas o brillo excesivo en agudos (20.0 kHz = Off).",
+               20000.0, greenAccent);
+    lpfFreqSlider.textFromValueFunction = [] (double val)
+    {
+        if (val >= 19950.0) return juce::String ("OFF");
+        if (val >= 1000.0) return juce::String (val / 1000.0, 1) + " kHz";
+        return juce::String (juce::roundToInt (val)) + " Hz";
+    };
+    lpfFreqSlider.valueFromTextFunction = [] (const juce::String& text)
+    {
+        if (text.trim().equalsIgnoreCase ("OFF")) return 20000.0;
+        double v = text.getDoubleValue();
+        return text.containsIgnoreCase ("k") ? v * 1000.0 : v;
+    };
+    lpfFreqSlider.updateText();
+    lpfFreqAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "lpfFreqHz", lpfFreqSlider);
+
+    setupCombo (lpfSlopeBox, { "6 dB/oct", "12 dB/oct", "18 dB/oct", "24 dB/oct" },
+                "PENDIENTE LPF (6 a 24 dB/oct): 6-12 dB/oct redondea suavemente; 18-24 dB/oct cierra agudos con firmeza.");
+    lpfSlopeAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "lpfSlope", lpfSlopeBox);
+
+    // --- MASTER / VALVULAS ---
     setupKnob (inputSlider, inputLabel, "ENTRADA", "GANANCIA DE ENTRADA: Controla el nivel antes de las valvulas para excitar mas calor armonico.", 0.0, goldAccent);
     inputAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "inputGain", inputSlider);
 
@@ -173,6 +221,7 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                 "CALIBRACION HEADROOM: Define a que nivel dBFS empieza a saturar con fuerza la etapa analogica.");
     headroomAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "headroom", headroomBox);
 
+    // --- EQP-1A GRAVES ---
     setupCombo (lowFreqBox, { "20 Hz", "30 Hz", "60 Hz", "100 Hz" },
                 "FRECUENCIA DE GRAVES (CPS): Selecciona la frecuencia grave central para el realce y atenuacion simultanea.");
     lowFreqAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "lowFreq", lowFreqBox);
@@ -185,6 +234,7 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                "ATENUACION DE GRAVES (Low Atten): Recorta ligeramente por encima de la frecuencia elegida, limpiando 200-300 Hz.", 0.0, blueAccent);
     lowAttenAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "lowAtten", lowAttenSlider);
 
+    // --- EQP-1A AGUDOS ---
     setupCombo (highFreqBox, { "3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz" },
                 "FRECUENCIA REALCE AGUDOS (KCS): Elige la frecuencia de campana ancha para dar brillo o aire sedoso.");
     highFreqAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "highFreq", highFreqBox);
@@ -205,6 +255,7 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                "ATENUACION DE AGUDOS (High Atten): Suaviza agudos asperos o excesivos en el extremo superior.", 0.0, lilacAccent);
     highAttenAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "highAtten", highAttenSlider);
 
+    // --- MEQ-5 MEDIOS ---
     addAndMakeVisible (meqActiveBtn);
     meqActiveAtt = std::make_unique<ButtonAtt> (audioProcessor.apvts, "meqActive", meqActiveBtn);
     registerHelp (&meqActiveBtn, "ACTIVAR MEDIOS MEQ-5: Enciende el modulo clasico de medios Pultec MEQ-5 (dos realces y un recorte central).");
@@ -298,10 +349,10 @@ void PultecLilacProAudioProcessorEditor::mouseWheelMove (const juce::MouseEvent&
 void PultecLilacProAudioProcessorEditor::mouseDown (const juce::MouseEvent& event)
 {
     auto rel = event.getEventRelativeTo (this);
-    float sx = (float) getWidth() / 1120.0f;
-    float sy = (float) getHeight() / 740.0f;
-    juce::Rectangle<int> meterZone (juce::roundToInt (890 * sx), juce::roundToInt (530 * sy),
-                                    juce::roundToInt (205 * sx), juce::roundToInt (165 * sy));
+    float sx = (float) getWidth() / 1140.0f;
+    float sy = (float) getHeight() / 760.0f;
+    juce::Rectangle<int> meterZone (juce::roundToInt (906 * sx), juce::roundToInt (545 * sy),
+                                    juce::roundToInt (210 * sx), juce::roundToInt (175 * sy));
     if (meterZone.contains (rel.getPosition()))
     {
         audioProcessor.resetPeakHold();
@@ -314,7 +365,7 @@ void PultecLilacProAudioProcessorEditor::setupKnob (juce::Slider& slider, juce::
 {
     addAndMakeVisible (slider);
     slider.setSliderStyle (juce::Slider::RotaryHorizontalVerticalDrag);
-    slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 60, 17);
+    slider.setTextBoxStyle (juce::Slider::TextBoxBelow, false, 64, 17);
     slider.setDoubleClickReturnValue (true, defaultVal);
     slider.setScrollWheelEnabled (true);
     slider.setColour (juce::Slider::rotarySliderFillColourId, accent);
@@ -329,7 +380,7 @@ void PultecLilacProAudioProcessorEditor::setupKnob (juce::Slider& slider, juce::
     addAndMakeVisible (label);
     label.setText (name, juce::dontSendNotification);
     label.setJustificationType (juce::Justification::centred);
-    label.setFont (juce::FontOptions (11.0f, juce::Font::bold));
+    label.setFont (juce::FontOptions (10.5f, juce::Font::bold));
     label.setColour (juce::Label::textColourId, juce::Colour (0xffd8dee9));
 
     registerHelp (&slider, helpText);
@@ -351,6 +402,16 @@ void PultecLilacProAudioProcessorEditor::registerHelp (juce::Component* comp, co
 
 juce::String PultecLilacProAudioProcessorEditor::getLiveValueReadout (juce::Component* comp) const
 {
+    if (comp == &hpfFreqSlider || comp == &hpfFreqLabel)
+    {
+        double v = hpfFreqSlider.getValue();
+        return v <= 20.5 ? " [Estado: OFF]" : " [Corte HPF: " + juce::String (juce::roundToInt (v)) + " Hz @ " + hpfSlopeBox.getText() + "]";
+    }
+    if (comp == &lpfFreqSlider || comp == &lpfFreqLabel)
+    {
+        double v = lpfFreqSlider.getValue();
+        return v >= 19950.0 ? " [Estado: OFF]" : " [Corte LPF: " + juce::String (v / 1000.0, 1) + " kHz @ " + lpfSlopeBox.getText() + "]";
+    }
     if (comp == &lowBoostSlider || comp == &lowBoostLabel)
         return " [Valor real: +" + juce::String (lowBoostSlider.getValue() * 1.35, 1) + " dB en " + lowFreqBox.getText() + "]";
     if (comp == &lowAttenSlider || comp == &lowAttenLabel)
@@ -531,27 +592,28 @@ void PultecLilacProAudioProcessorEditor::timerCallback()
 
 void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
 {
-    const float scaleX = (float) getWidth() / 1120.0f;
-    const float scaleY = (float) getHeight() / 740.0f;
+    const float scaleX = (float) getWidth() / 1140.0f;
+    const float scaleY = (float) getHeight() / 760.0f;
     juce::Graphics::ScopedSaveState stateGuard (g);
     g.addTransform (juce::AffineTransform::scale (scaleX, scaleY));
 
     juce::ColourGradient bg (juce::Colour (0xff191e29), 0.0f, 0.0f,
-                             juce::Colour (0xff11141c), 0.0f, 740.0f, false);
+                             juce::Colour (0xff11141c), 0.0f, 760.0f, false);
     g.setGradientFill (bg);
-    g.fillRect (0, 0, 1120, 740);
+    g.fillRect (0, 0, 1140, 760);
 
     g.setColour (juce::Colour (0xff0f1219));
-    g.fillRect (0, 0, 1120, 44);
+    g.fillRect (0, 0, 1140, 44);
 
     g.setColour (juce::Colour (0xffb48ead));
-    g.setFont (juce::FontOptions (18.5f, juce::Font::bold));
-    g.drawText ("PULTEC-1A LILAC PRO", 14, 6, 225, 32, juce::Justification::centredLeft);
+    g.setFont (juce::FontOptions (18.0f, juce::Font::bold));
+    g.drawText ("PULTEC-1A LILAC PRO", 14, 6, 215, 32, juce::Justification::centredLeft);
 
     g.setColour (juce::Colour (0xff151923));
-    g.fillRect (0, 44, 1120, 38);
+    g.fillRect (0, 44, 1140, 38);
 
-    juce::Rectangle<float> curveArea (14.0f, 90.0f, 856.0f, 128.0f);
+    // Grafica espectral + curva EQ
+    juce::Rectangle<float> curveArea (14.0f, 90.0f, 874.0f, 134.0f);
     g.setColour (juce::Colour (0xff10131b));
     g.fillRoundedRectangle (curveArea, 8.0f);
     g.setColour (juce::Colour (0xff3b4252));
@@ -560,8 +622,8 @@ void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xff232836));
     float zeroY = curveArea.getCentreY();
     g.drawLine (curveArea.getX() + 6, zeroY, curveArea.getRight() - 6, zeroY, 1.0f);
-    g.drawLine (curveArea.getX() + 6, zeroY - 30.0f, curveArea.getRight() - 6, zeroY - 30.0f, 0.7f);
-    g.drawLine (curveArea.getX() + 6, zeroY + 30.0f, curveArea.getRight() - 6, zeroY + 30.0f, 0.7f);
+    g.drawLine (curveArea.getX() + 6, zeroY - 32.0f, curveArea.getRight() - 6, zeroY - 32.0f, 0.7f);
+    g.drawLine (curveArea.getX() + 6, zeroY + 32.0f, curveArea.getRight() - 6, zeroY + 32.0f, 0.7f);
 
     const float gridFreqs[] = { 30.0f, 60.0f, 100.0f, 250.0f, 500.0f, 1000.0f, 2500.0f, 5000.0f, 10000.0f, 16000.0f };
     const char* gridLabels[] = { "30", "60", "100", "250", "500", "1k", "2.5k", "5k", "10k", "16k" };
@@ -636,14 +698,16 @@ void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
         g.drawRoundedRectangle (area.toFloat(), 8.0f, 1.5f);
 
         g.setColour (borderCol);
-        g.setFont (juce::FontOptions (12.5f, juce::Font::bold));
-        g.drawText (title, area.getX() + 12, area.getY() + 6, area.getWidth() - 24, 20, juce::Justification::centredLeft);
+        g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
+        g.drawText (title, area.getX() + 10, area.getY() + 6, area.getWidth() - 20, 20, juce::Justification::centredLeft);
     };
 
-    drawPanel ({ 14, 228, 360, 246 }, "EQP-1A GRAVES (CPS)", juce::Colour (0xff5e81ac));
-    drawPanel ({ 386, 228, 484, 246 }, "EQP-1A AGUDOS (KCS)", juce::Colour (0xffb48ead));
-    drawPanel ({ 14, 484, 856, 214 }, "MEQ-5 ECUALIZADOR DE MEDIOS", juce::Colour (0xff88c0d0));
-    drawPanel ({ 882, 90, 224, 608 }, "NIVELES, VALVULAS Y MASTER", juce::Colour (0xffebcb8b));
+    // Paneles principales: HLF-3C (HPF/LPF), EQP-1A Graves, EQP-1A Agudos, MEQ-5 Medios y Master
+    drawPanel ({ 14, 234, 212, 250 }, "FILTROS HLF-3C (HP / LP)", juce::Colour (0xffa3be8c));
+    drawPanel ({ 236, 234, 260, 250 }, "EQP-1A GRAVES (CPS)", juce::Colour (0xff5e81ac));
+    drawPanel ({ 506, 234, 382, 250 }, "EQP-1A AGUDOS (KCS)", juce::Colour (0xffb48ead));
+    drawPanel ({ 14, 494, 874, 222 }, "MEQ-5 ECUALIZADOR DE MEDIOS", juce::Colour (0xff88c0d0));
+    drawPanel ({ 900, 90, 226, 626 }, "NIVELES, VALVULAS Y MASTER", juce::Colour (0xffebcb8b));
 
     slotABtn.setColour (juce::TextButton::buttonColourId,
                         audioProcessor.getActiveSlot() == 0 ? juce::Colour (0xff5e81ac) : juce::Colour (0xff2c3242));
@@ -674,8 +738,8 @@ void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
         g.drawText (tag, x - 4, y + h + 2, w + 8, 14, juce::Justification::centred);
     };
 
-    drawMeter (902, 556, 16, 116, currentInDb, currentInPeakDb, inClipped, "IN");
-    drawMeter (1068, 556, 16, 116, currentOutDb, currentOutPeakDb, outClipped, "OUT");
+    drawMeter (920, 568, 16, 122, currentInDb, currentInPeakDb, inClipped, "IN");
+    drawMeter (1088, 568, 16, 122, currentOutDb, currentOutPeakDb, outClipped, "OUT");
 
     float deltaLufs = currentOutLufs - currentInLufs;
     juce::String inLufsStr  = (currentInLufs < -55.0f)  ? "--.-" : juce::String (currentInLufs, 1);
@@ -684,31 +748,31 @@ void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
 
     g.setColour (juce::Colour (0xffeceff4));
     g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
-    g.drawText ("LUFS In:  " + inLufsStr,  924, 552, 138, 16, juce::Justification::centred);
-    g.drawText ("LUFS Out: " + outLufsStr, 924, 569, 138, 16, juce::Justification::centred);
+    g.drawText ("LUFS In:  " + inLufsStr,  942, 564, 140, 16, juce::Justification::centred);
+    g.drawText ("LUFS Out: " + outLufsStr, 942, 581, 140, 16, juce::Justification::centred);
 
     g.setColour (juce::Colour (0xffebcb8b));
-    g.drawText ("Delta: " + deltaStr + " LU", 924, 587, 138, 16, juce::Justification::centred);
+    g.drawText ("Delta: " + deltaStr + " LU", 942, 599, 140, 16, juce::Justification::centred);
 
     g.setColour (juce::Colour (0xffa3be8c));
     g.setFont (juce::FontOptions (10.5f, juce::Font::bold));
     float gmDb = audioProcessor.getGainMatchCompensationDb();
-    g.drawText ("Comp GM: " + juce::String (gmDb, 1) + " dB", 924, 608, 138, 16, juce::Justification::centred);
+    g.drawText ("Comp GM: " + juce::String (gmDb, 1) + " dB", 942, 620, 140, 16, juce::Justification::centred);
 
     int lat = audioProcessor.getLatencySamples();
     g.setColour (juce::Colour (0xff81a1c1));
     g.setFont (juce::FontOptions (10.0f));
-    g.drawText ("Latencia: " + juce::String (lat) + " smp", 924, 626, 138, 16, juce::Justification::centred);
+    g.drawText ("Latencia: " + juce::String (lat) + " smp", 942, 638, 140, 16, juce::Justification::centred);
 
     g.setColour (juce::Colour (0xff6c768f));
     g.setFont (juce::FontOptions (9.5f));
-    g.drawText ("Clic: Reset Picos", 924, 646, 138, 15, juce::Justification::centred);
+    g.drawText ("Clic: Reset Picos", 942, 658, 140, 15, juce::Justification::centred);
 }
 
 void PultecLilacProAudioProcessorEditor::resized()
 {
-    const int baseW = 1120;
-    const int baseH = 740;
+    const int baseW = 1140;
+    const int baseH = 760;
     const float sx = (float) getWidth() / (float) baseW;
     const float sy = (float) getHeight() / (float) baseH;
 
@@ -723,79 +787,93 @@ void PultecLilacProAudioProcessorEditor::resized()
                      juce::jmax (1, juce::roundToInt (h * sy)));
     };
 
-    setScaledBounds (bypassBtn, 232, 8, 72, 26);
-    setScaledBounds (presetCategoryBox, 308, 8, 116, 26);
-    setScaledBounds (presetItemBox, 428, 8, 152, 26);
-    setScaledBounds (savePresetBtn, 584, 8, 56, 26);
-    setScaledBounds (resetAllBtn, 644, 8, 46, 26);
-    setScaledBounds (slotABtn, 696, 8, 26, 26);
-    setScaledBounds (slotBBtn, 725, 8, 26, 26);
-    setScaledBounds (copyABBtn, 754, 8, 44, 26);
-    setScaledBounds (undoBtn, 804, 8, 58, 26);
-    setScaledBounds (redoBtn, 865, 8, 56, 26);
-    setScaledBounds (smartTargetBox, 926, 8, 92, 26);
-    setScaledBounds (smartAssistBtn, 1022, 8, 86, 26);
+    // Barra superior 1: Presets, A/B, Undo/Redo, Smart Assist (1s - 15s)
+    setScaledBounds (bypassBtn, 224, 8, 68, 26);
+    setScaledBounds (presetCategoryBox, 296, 8, 114, 26);
+    setScaledBounds (presetItemBox, 414, 8, 150, 26);
+    setScaledBounds (savePresetBtn, 568, 8, 54, 26);
+    setScaledBounds (resetAllBtn, 626, 8, 44, 26);
+    setScaledBounds (slotABtn, 675, 8, 25, 26);
+    setScaledBounds (slotBBtn, 703, 8, 25, 26);
+    setScaledBounds (copyABBtn, 731, 8, 42, 26);
+    setScaledBounds (undoBtn, 778, 8, 54, 26);
+    setScaledBounds (redoBtn, 835, 8, 52, 26);
+    setScaledBounds (smartTargetBox, 892, 8, 94, 26);
+    setScaledBounds (smartTimeBox, 989, 8, 48, 26);
+    setScaledBounds (smartAssistBtn, 1040, 8, 86, 26);
 
-    setScaledBounds (phaseModeBox, 14, 50, 195, 26);
-    setScaledBounds (stereoModeBox, 217, 50, 210, 26);
-    setScaledBounds (hpfBox, 435, 50, 175, 26);
-    setScaledBounds (lpfBox, 618, 50, 175, 26);
-    setScaledBounds (soloBandBox, 801, 50, 155, 26);
-    setScaledBounds (showPreSpectrumBtn, 964, 50, 142, 26);
+    // Barra superior 2: Fase, Estereo M/S, Escucha Banda, Espectro Pre/Post
+    setScaledBounds (phaseModeBox, 14, 50, 235, 26);
+    setScaledBounds (stereoModeBox, 259, 50, 265, 26);
+    setScaledBounds (soloBandBox, 534, 50, 210, 26);
+    setScaledBounds (showPreSpectrumBtn, 754, 50, 145, 26);
 
-    setScaledBounds (lowFreqBox, 134, 256, 120, 26);
-    setScaledBounds (lowBoostLabel, 36, 290, 140, 18);
-    setScaledBounds (lowBoostSlider, 36, 308, 140, 148);
-    setScaledBounds (lowAttenLabel, 212, 290, 140, 18);
-    setScaledBounds (lowAttenSlider, 212, 308, 140, 148);
+    // Panel HLF-3C: 2 knobs dedicados (HPF y LPF) + selectores de pendiente (6, 12, 18, 24 dB/oct)
+    setScaledBounds (hpfFreqLabel, 20, 266, 96, 16);
+    setScaledBounds (hpfFreqSlider, 20, 284, 96, 128);
+    setScaledBounds (hpfSlopeBox, 24, 422, 88, 24);
 
-    setScaledBounds (highFreqBox, 466, 256, 125, 26);
-    setScaledBounds (highAttenSelBox, 718, 256, 125, 26);
+    setScaledBounds (lpfFreqLabel, 124, 266, 96, 16);
+    setScaledBounds (lpfFreqSlider, 124, 284, 96, 128);
+    setScaledBounds (lpfSlopeBox, 128, 422, 88, 24);
 
-    setScaledBounds (highBoostLabel, 404, 290, 140, 18);
-    setScaledBounds (highBoostSlider, 404, 308, 140, 148);
+    // Panel EQP-1A Graves (CPS)
+    setScaledBounds (lowFreqBox, 306, 262, 120, 26);
+    setScaledBounds (lowBoostLabel, 248, 296, 114, 18);
+    setScaledBounds (lowBoostSlider, 248, 314, 114, 148);
+    setScaledBounds (lowAttenLabel, 370, 296, 114, 18);
+    setScaledBounds (lowAttenSlider, 370, 314, 114, 148);
 
-    setScaledBounds (highBandwidthLabel, 558, 290, 140, 18);
-    setScaledBounds (highBandwidthSlider, 558, 308, 140, 148);
+    // Panel EQP-1A Agudos (KCS)
+    setScaledBounds (highFreqBox, 558, 262, 118, 26);
+    setScaledBounds (highAttenSelBox, 760, 262, 116, 26);
 
-    setScaledBounds (highAttenLabel, 712, 290, 140, 18);
-    setScaledBounds (highAttenSlider, 712, 308, 140, 148);
+    setScaledBounds (highBoostLabel, 514, 296, 118, 18);
+    setScaledBounds (highBoostSlider, 514, 314, 118, 148);
 
-    setScaledBounds (meqActiveBtn, 704, 490, 152, 24);
+    setScaledBounds (highBandwidthLabel, 638, 296, 118, 18);
+    setScaledBounds (highBandwidthSlider, 638, 314, 118, 148);
 
-    setScaledBounds (meqLowFreqBox, 105, 514, 125, 24);
-    setScaledBounds (meqLowLabel, 100, 540, 135, 16);
-    setScaledBounds (meqLowSlider, 100, 556, 135, 132);
+    setScaledBounds (highAttenLabel, 762, 296, 118, 18);
+    setScaledBounds (highAttenSlider, 762, 314, 118, 148);
 
-    setScaledBounds (meqDipFreqBox, 380, 514, 125, 24);
-    setScaledBounds (meqDipLabel, 375, 540, 135, 16);
-    setScaledBounds (meqDipSlider, 375, 556, 135, 132);
+    // Panel MEQ-5 Medios
+    setScaledBounds (meqActiveBtn, 720, 500, 154, 24);
 
-    setScaledBounds (meqHighFreqBox, 655, 514, 125, 24);
-    setScaledBounds (meqHighLabel, 650, 540, 135, 16);
-    setScaledBounds (meqHighSlider, 650, 556, 135, 132);
+    setScaledBounds (meqLowFreqBox, 108, 524, 125, 24);
+    setScaledBounds (meqLowLabel, 103, 550, 135, 16);
+    setScaledBounds (meqLowSlider, 103, 566, 135, 136);
 
-    setScaledBounds (inputLabel, 896, 118, 92, 16);
-    setScaledBounds (inputSlider, 896, 134, 92, 98);
+    setScaledBounds (meqDipFreqBox, 388, 524, 125, 24);
+    setScaledBounds (meqDipLabel, 383, 550, 135, 16);
+    setScaledBounds (meqDipSlider, 383, 566, 135, 136);
 
-    setScaledBounds (outputLabel, 1000, 118, 92, 16);
-    setScaledBounds (outputSlider, 1000, 134, 92, 98);
+    setScaledBounds (meqHighFreqBox, 668, 524, 125, 24);
+    setScaledBounds (meqHighLabel, 663, 550, 135, 16);
+    setScaledBounds (meqHighSlider, 663, 566, 135, 136);
 
-    setScaledBounds (analogModeBox, 896, 240, 196, 25);
+    // Panel Master / Valvulas
+    setScaledBounds (inputLabel, 914, 118, 92, 16);
+    setScaledBounds (inputSlider, 914, 134, 92, 98);
 
-    setScaledBounds (tubeDriveLabel, 896, 272, 92, 16);
-    setScaledBounds (tubeDriveSlider, 896, 288, 92, 98);
+    setScaledBounds (outputLabel, 1020, 118, 92, 16);
+    setScaledBounds (outputSlider, 1020, 134, 92, 98);
 
-    setScaledBounds (mixLabel, 1000, 272, 92, 16);
-    setScaledBounds (mixSlider, 1000, 288, 92, 98);
+    setScaledBounds (analogModeBox, 914, 240, 198, 25);
 
-    setScaledBounds (toleranceLabel, 896, 396, 92, 16);
-    setScaledBounds (toleranceSlider, 896, 412, 92, 94);
+    setScaledBounds (tubeDriveLabel, 914, 274, 92, 16);
+    setScaledBounds (tubeDriveSlider, 914, 290, 92, 98);
 
-    setScaledBounds (gainMatchBtn, 992, 404, 106, 24);
-    setScaledBounds (lockOutputBtn, 992, 432, 106, 24);
-    setScaledBounds (oversamplingBox, 992, 460, 106, 25);
-    setScaledBounds (headroomBox, 992, 490, 106, 25);
+    setScaledBounds (mixLabel, 1020, 274, 92, 16);
+    setScaledBounds (mixSlider, 1020, 290, 92, 98);
+
+    setScaledBounds (toleranceLabel, 914, 400, 92, 16);
+    setScaledBounds (toleranceSlider, 914, 416, 92, 96);
+
+    setScaledBounds (gainMatchBtn, 1012, 408, 106, 24);
+    setScaledBounds (lockOutputBtn, 1012, 436, 106, 24);
+    setScaledBounds (oversamplingBox, 1012, 464, 106, 25);
+    setScaledBounds (headroomBox, 1012, 494, 106, 25);
 
     int barH = juce::jmax (24, juce::roundToInt (30 * sy));
     helpBarLabel.setBounds (0, getHeight() - barH, getWidth(), barH);

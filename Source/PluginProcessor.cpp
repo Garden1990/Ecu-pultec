@@ -680,4 +680,5 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
 
     if (phaseMode == 2 && soloBand == 0)
     {
-        rebuildLinear
+        rebuildLinearPhaseIR();
+    }

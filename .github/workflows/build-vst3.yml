@@ -46,7 +46,7 @@ jobs:
             throw "No se encontro el bundle VST3 compilado en $vst3Path"
           }
           New-Item -ItemType Directory -Force -Path "dist" | Out-Null
-          Compress-Archive -Path $vst3Path -DestinationPath "dist\\Pultec-1A_Lilac_Pro_v3.0_Windows_VST3_x64.zip" -Force
+          Compress-Archive -Path $vst3Path -DestinationPath "dist\\Pultec-1A_Lilac_Pro_v3.1_Windows_VST3_x64.zip" -Force
 
       - name: Build Inno Setup .EXE Installer (64-bit)
         shell: pwsh
@@ -61,7 +61,7 @@ jobs:
       - name: Upload VST3 & EXE Installer artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: Pultec-1A-Lilac-Pro-v3.0-Windows-x64-Installer-and-VST3
+          name: Pultec-1A-Lilac-Pro-v3.1-Windows-x64-Installer-and-VST3
           path: |
-            dist\\Instalador_Pultec-1A_Lilac_Pro_v3.0_x64.exe
-            dist\\Pultec-1A_Lilac_Pro_v3.0_Windows_VST3_x64.zip
+            dist\\Instalador_Pultec-1A_Lilac_Pro_v3.1_x64.exe
+            dist\\Pultec-1A_Lilac_Pro_v3.1_Windows_VST3_x64.zip

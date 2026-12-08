@@ -216,36 +216,36 @@ void PultecLilacProAudioProcessor::updateFilters (double effectiveSampleRate)
     const float meqDipFreqs[] = { 200.0f, 300.0f, 500.0f, 700.0f, 1000.0f, 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f, 7000.0f };
     const float meqHighFreqs[] = { 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f };
 
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("hpfSlope")));
+    float hpfHz = apvts.getRawParameterValue ("hpfFreqHz")->load();
+    int hpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("hpfSlope")->load()));
 
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lpfSlope")));
+    float lpfHz = apvts.getRawParameterValue ("lpfFreqHz")->load();
+    int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("lpfSlope")->load()));
 
-    bool lowOn = *apvts.getRawParameterValue ("lowActive") > 0.5f;
-    int lowIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lowFreq")));
-    float lowBoostVal = lowOn ? *apvts.getRawParameterValue ("lowBoost") : 0.0f;
-    float lowAttenVal = lowOn ? *apvts.getRawParameterValue ("lowAtten") : 0.0f;
+    bool lowOn = apvts.getRawParameterValue ("lowActive")->load() > 0.5f;
+    int lowIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("lowFreq")->load()));
+    float lowBoostVal = lowOn ? apvts.getRawParameterValue ("lowBoost")->load() : 0.0f;
+    float lowAttenVal = lowOn ? apvts.getRawParameterValue ("lowAtten")->load() : 0.0f;
 
-    bool highOn = *apvts.getRawParameterValue ("highActive") > 0.5f;
-    int highIdx = juce::jlimit (0, 6, static_cast<int> (*apvts.getRawParameterValue ("highFreq")));
-    float highBoostVal = highOn ? *apvts.getRawParameterValue ("highBoost") : 0.0f;
-    float bwVal = *apvts.getRawParameterValue ("highBandwidth");
-    int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("highAttenSel")));
-    float highAttenVal = highOn ? *apvts.getRawParameterValue ("highAtten") : 0.0f;
+    bool highOn = apvts.getRawParameterValue ("highActive")->load() > 0.5f;
+    int highIdx = juce::jlimit (0, 6, static_cast<int> (apvts.getRawParameterValue ("highFreq")->load()));
+    float highBoostVal = highOn ? apvts.getRawParameterValue ("highBoost")->load() : 0.0f;
+    float bwVal = apvts.getRawParameterValue ("highBandwidth")->load();
+    int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("highAttenSel")->load()));
+    float highAttenVal = highOn ? apvts.getRawParameterValue ("highAtten")->load() : 0.0f;
 
-    bool meqOn = *apvts.getRawParameterValue ("meqActive") > 0.5f;
-    int mLowIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqLowPeakFreq")));
-    float mLowVal = *apvts.getRawParameterValue ("meqLowPeak");
-    int mDipIdx = juce::jlimit (0, 10, static_cast<int> (*apvts.getRawParameterValue ("meqDipFreq")));
-    float mDipVal = *apvts.getRawParameterValue ("meqDip");
-    int mHighIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqHighPeakFreq")));
-    float mHighVal = *apvts.getRawParameterValue ("meqHighPeak");
+    bool meqOn = apvts.getRawParameterValue ("meqActive")->load() > 0.5f;
+    int mLowIdx = juce::jlimit (0, 4, static_cast<int> (apvts.getRawParameterValue ("meqLowPeakFreq")->load()));
+    float mLowVal = apvts.getRawParameterValue ("meqLowPeak")->load();
+    int mDipIdx = juce::jlimit (0, 10, static_cast<int> (apvts.getRawParameterValue ("meqDipFreq")->load()));
+    float mDipVal = apvts.getRawParameterValue ("meqDip")->load();
+    int mHighIdx = juce::jlimit (0, 4, static_cast<int> (apvts.getRawParameterValue ("meqHighPeakFreq")->load()));
+    float mHighVal = apvts.getRawParameterValue ("meqHighPeak")->load();
 
-    float tol = *apvts.getRawParameterValue ("analogTolerance");
-    int stereoMode = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("stereoMode")));
-    int analogMode = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("analogMode")));
-    float drive = *apvts.getRawParameterValue ("tubeDrive");
+    float tol = apvts.getRawParameterValue ("analogTolerance")->load();
+    int stereoMode = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("stereoMode")->load()));
+    int analogMode = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("analogMode")->load()));
+    float drive = apvts.getRawParameterValue ("tubeDrive")->load();
 
     float baseLowF = lowFreqs[lowIdx];
     float boostLowF = baseLowF * 0.92f;
@@ -392,10 +392,10 @@ void PultecLilacProAudioProcessor::rebuildLinearPhaseIR()
 
     updateFilters (lastSampleRate);
 
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("hpfSlope"));
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("lpfSlope"));
+    float hpfHz = apvts.getRawParameterValue ("hpfFreqHz")->load();
+    int hpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("hpfSlope")->load());
+    float lpfHz = apvts.getRawParameterValue ("lpfFreqHz")->load();
+    int lpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("lpfSlope")->load());
     bool hpfOn = hpfHz > 20.5f;
     bool lpfOn = lpfHz < 19950.0f;
 
@@ -472,14 +472,14 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
 
     if (numSamples <= 0 || numCh <= 0) return;
 
-    int phaseMode = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("phaseMode")));
+    int phaseMode = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("phaseMode")->load()));
     if (phaseMode != lastPhaseMode)
     {
         lastPhaseMode = phaseMode;
         setLatencySamples (phaseMode == 2 ? (firOrder / 2) : 0);
     }
 
-    int stereoMode = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("stereoMode")));
+    int stereoMode = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("stereoMode")->load()));
     if (numCh < 2) stereoMode = 0;
 
     if (stereoMode != lastStereoMode)
@@ -558,7 +558,7 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
         }
     }
 
-    bool bypassed = *apvts.getRawParameterValue ("bypass") > 0.5f;
+    bool bypassed = apvts.getRawParameterValue ("bypass")->load() > 0.5f;
     if (bypassed)
     {
         outputLevelDb.store (inDbCur);
@@ -575,15 +575,15 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
     if (numCh == 1)
         dryBuffer.copyFrom (1, 0, buffer, 0, 0, numSamples);
 
-    float inDb = *apvts.getRawParameterValue ("inputGain");
-    float outDb = *apvts.getRawParameterValue ("outputGain");
-    float drive = *apvts.getRawParameterValue ("tubeDrive");
-    int analogMode = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("analogMode")));
-    int soloBand = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("soloBand")));
-    float mixPct = *apvts.getRawParameterValue ("mix") * 0.01f;
-    bool gainMatchOn = *apvts.getRawParameterValue ("gainMatch") > 0.5f;
-    int osIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("oversampling")));
-    int hrIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("headroom")));
+    float inDb = apvts.getRawParameterValue ("inputGain")->load();
+    float outDb = apvts.getRawParameterValue ("outputGain")->load();
+    float drive = apvts.getRawParameterValue ("tubeDrive")->load();
+    int analogMode = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("analogMode")->load()));
+    int soloBand = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("soloBand")->load()));
+    float mixPct = apvts.getRawParameterValue ("mix")->load() * 0.01f;
+    bool gainMatchOn = apvts.getRawParameterValue ("gainMatch")->load() > 0.5f;
+    int osIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("oversampling")->load()));
+    int hrIdx = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("headroom")->load()));
 
     int effectiveOsIdx = (phaseMode == 1) ? juce::jmax (2, osIdx) : osIdx;
     const double osMultipliers[] = { 1.0, 2.0, 4.0, 8.0 };
@@ -615,10 +615,10 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
         }
     }
 
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("hpfSlope"));
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("lpfSlope"));
+    float hpfHz = apvts.getRawParameterValue ("hpfFreqHz")->load();
+    int hpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("hpfSlope")->load());
+    float lpfHz = apvts.getRawParameterValue ("lpfFreqHz")->load();
+    int lpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("lpfSlope")->load());
     bool hpfOn = hpfHz > 20.5f;
     bool lpfOn = lpfHz < 19950.0f;
 
@@ -889,32 +889,32 @@ void PultecLilacProAudioProcessor::getMagnitudeResponseCurve (std::vector<float>
     const float meqDipFreqs[] = { 200.0f, 300.0f, 500.0f, 700.0f, 1000.0f, 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f, 7000.0f };
     const float meqHighFreqs[] = { 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f };
 
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("hpfSlope")));
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lpfSlope")));
+    float hpfHz = apvts.getRawParameterValue ("hpfFreqHz")->load();
+    int hpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("hpfSlope")->load()));
+    float lpfHz = apvts.getRawParameterValue ("lpfFreqHz")->load();
+    int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("lpfSlope")->load()));
     bool hpfOn = hpfHz > 20.5f;
     bool lpfOn = lpfHz < 19950.0f;
 
-    bool lowOn = *apvts.getRawParameterValue ("lowActive") > 0.5f;
-    int lowIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lowFreq")));
-    float lowBoostVal = lowOn ? *apvts.getRawParameterValue ("lowBoost") : 0.0f;
-    float lowAttenVal = lowOn ? *apvts.getRawParameterValue ("lowAtten") : 0.0f;
+    bool lowOn = apvts.getRawParameterValue ("lowActive")->load() > 0.5f;
+    int lowIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("lowFreq")->load()));
+    float lowBoostVal = lowOn ? apvts.getRawParameterValue ("lowBoost")->load() : 0.0f;
+    float lowAttenVal = lowOn ? apvts.getRawParameterValue ("lowAtten")->load() : 0.0f;
 
-    bool highOn = *apvts.getRawParameterValue ("highActive") > 0.5f;
-    int highIdx = juce::jlimit (0, 6, static_cast<int> (*apvts.getRawParameterValue ("highFreq")));
-    float highBoostVal = highOn ? *apvts.getRawParameterValue ("highBoost") : 0.0f;
-    float bwVal = *apvts.getRawParameterValue ("highBandwidth");
-    int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("highAttenSel")));
-    float highAttenVal = highOn ? *apvts.getRawParameterValue ("highAtten") : 0.0f;
+    bool highOn = apvts.getRawParameterValue ("highActive")->load() > 0.5f;
+    int highIdx = juce::jlimit (0, 6, static_cast<int> (apvts.getRawParameterValue ("highFreq")->load()));
+    float highBoostVal = highOn ? apvts.getRawParameterValue ("highBoost")->load() : 0.0f;
+    float bwVal = apvts.getRawParameterValue ("highBandwidth")->load();
+    int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("highAttenSel")->load()));
+    float highAttenVal = highOn ? apvts.getRawParameterValue ("highAtten")->load() : 0.0f;
 
-    bool meqOn = *apvts.getRawParameterValue ("meqActive") > 0.5f;
-    int mLowIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqLowPeakFreq")));
-    float mLowVal = *apvts.getRawParameterValue ("meqLowPeak");
-    int mDipIdx = juce::jlimit (0, 10, static_cast<int> (*apvts.getRawParameterValue ("meqDipFreq")));
-    float mDipVal = *apvts.getRawParameterValue ("meqDip");
-    int mHighIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqHighPeakFreq")));
-    float mHighVal = *apvts.getRawParameterValue ("meqHighPeak");
+    bool meqOn = apvts.getRawParameterValue ("meqActive")->load() > 0.5f;
+    int mLowIdx = juce::jlimit (0, 4, static_cast<int> (apvts.getRawParameterValue ("meqLowPeakFreq")->load()));
+    float mLowVal = apvts.getRawParameterValue ("meqLowPeak")->load();
+    int mDipIdx = juce::jlimit (0, 10, static_cast<int> (apvts.getRawParameterValue ("meqDipFreq")->load()));
+    float mDipVal = apvts.getRawParameterValue ("meqDip")->load();
+    int mHighIdx = juce::jlimit (0, 4, static_cast<int> (apvts.getRawParameterValue ("meqHighPeakFreq")->load()));
+    float mHighVal = apvts.getRawParameterValue ("meqHighPeak")->load();
 
     juce::dsp::IIR::Coefficients<float>::Ptr cHpf1, cHpf2, cLpf1, cLpf2;
     float hpF = juce::jmin (hpfHz, nyquistSafe);

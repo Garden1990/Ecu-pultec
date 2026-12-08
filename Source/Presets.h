@@ -24,10 +24,10 @@ struct PresetItem
     float meqDip = 0.0f;
     int meqHighPeakFreq = 2;
     float meqHighPeak = 0.0f;
-    float hpfFreqHz = 20.0f;     // <= 20.5 Hz = Off
-    int hpfSlopeIdx = 1;         // 0=6dB, 1=12dB, 2=18dB, 3=24dB
-    float lpfFreqHz = 20000.0f;  // >= 19950 Hz = Off
-    int lpfSlopeIdx = 1;         // 0=6dB, 1=12dB, 2=18dB, 3=24dB
+    float hpfFreqHz = 20.0f;
+    int hpfSlopeIdx = 1;
+    float lpfFreqHz = 20000.0f;
+    int lpfSlopeIdx = 1;
     int analogMode = 1;
     float tubeDrive = 2.0f;
     float analogTolerance = 0.35f;

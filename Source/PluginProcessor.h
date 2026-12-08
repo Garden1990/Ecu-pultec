@@ -62,7 +62,7 @@ public:
     void resetPeakHold();
     float getGainMatchCompensationDb() const { return currentGainMatchDb.load(); }
 
-    void getMagnitudeResponseCurve (std::vector<float>& frequencies, std::vector<float>& magnitudesDb);
+    void getMagnitudeResponseCurve (std::vector<float>& frequencies, std::vector<float>& magnitudesDb) const;
     void getSpectrumData (std::array<float, 64>& outPreBins, std::array<float, 64>& outPostBins) const;
 
     int savedEditorWidth = 1140;
@@ -100,12 +100,14 @@ private:
 
     std::array<ChannelFilters, 2> filters;
     std::unique_ptr<juce::dsp::Oversampling<float>> oversamplers[4];
+    juce::AudioBuffer<float> dryBuffer;
 
     static constexpr int firOrder = 512;
     juce::dsp::Convolution linearPhaseConv;
     juce::AudioBuffer<float> irBuffer;
     juce::uint32 lastParamHash = 0;
     int lastPhaseMode = -1;
+    int lastStereoMode = -1;
 
     static constexpr int fftOrder = 10;
     static constexpr int fftSize = 1 << fftOrder;
@@ -146,8 +148,8 @@ private:
     int analysisTarget = 0;
     int analysisSamplesCount = 0;
     int analysisSamplesTarget = 48000;
-    double sumLowEnergy = 0.0, sumMidEnergy = 0.0, sumHighEnergy = 0.0, sumTotalEnergy = 0.0;
-    juce::dsp::IIR::Filter<float> anLowFilter, anMidFilter, anHighFilter;
+    double sumLowEnergy = 0.0, sumLowMidEnergy = 0.0, sumHighMidEnergy = 0.0, sumHighEnergy = 0.0, sumTotalEnergy = 0.0;
+    juce::dsp::IIR::Filter<float> anLowFilter, anLowMidFilter, anHighMidFilter, anHighFilter;
     void applySmartAssistResults();
 
     std::vector<PresetItem> presets;

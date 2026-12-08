@@ -53,7 +53,6 @@ private:
     juce::ComboBox phaseModeBox, stereoModeBox, soloBandBox;
     juce::ToggleButton showPreSpectrumBtn { "Espectro Pre/Post" };
 
-    // Seccion dedicada de filtros HPF / LPF (HLF-3C)
     juce::Slider hpfFreqSlider, lpfFreqSlider;
     juce::Label hpfFreqLabel, lpfFreqLabel;
     juce::ComboBox hpfSlopeBox, lpfSlopeBox;

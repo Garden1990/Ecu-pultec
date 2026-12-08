@@ -125,7 +125,7 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
         int secs = smartTimeBox.getSelectedId();
         audioProcessor.startSmartAnalysis (smartTargetBox.getSelectedId() - 1, secs > 0 ? secs : 3);
     };
-    registerHelp (&smartAssistBtn, "SMART ASSIST: Escucha de 1 a 15 segundos de audio, analiza el espectro y ajusta filtros y tono automaticamente.");
+    registerHelp (&smartAssistBtn, "SMART ASSIST: Escucha de 1 a 15 segundos de audio, analiza el espectro real y ajusta filtros y tono automaticamente.");
 
     setupCombo (phaseModeBox, { "Fase: Zero Latency", "Fase: Natural (HQ)", "Fase: Lineal (Master)" },
                 "MODO DE FASE: Zero Latency (inmediato), Natural Phase (sin deformacion en agudos) o Fase Lineal (cero desfase para buses/master).");
@@ -143,7 +143,6 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
     showPreSpectrumBtn.setToggleState (true, juce::dontSendNotification);
     registerHelp (&showPreSpectrumBtn, "ESPECTRO PRE / POST EQ: Muestra la senal original (gris tenue) superpuesta a la senal procesada (cian).");
 
-    // --- CONTROLES DEDICADOS HPF / LPF (HLF-3C) ---
     setupKnob (hpfFreqSlider, hpfFreqLabel, "HPF (CORTE GRAVE)",
                "FILTRO PASO-ALTO (20 Hz - 350 Hz): Corta subgraves innecesarios antes de entrar a las valvulas (20 Hz = Off).",
                20.0, greenAccent);
@@ -186,7 +185,6 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                 "PENDIENTE LPF (6 a 24 dB/oct): 6-12 dB/oct redondea suavemente; 18-24 dB/oct cierra agudos con firmeza.");
     lpfSlopeAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "lpfSlope", lpfSlopeBox);
 
-    // --- MASTER / VALVULAS ---
     setupKnob (inputSlider, inputLabel, "ENTRADA", "GANANCIA DE ENTRADA: Controla el nivel antes de las valvulas para excitar mas calor armonico.", 0.0, goldAccent);
     inputAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "inputGain", inputSlider);
 
@@ -221,7 +219,6 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                 "CALIBRACION HEADROOM: Define a que nivel dBFS empieza a saturar con fuerza la etapa analogica.");
     headroomAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "headroom", headroomBox);
 
-    // --- EQP-1A GRAVES ---
     setupCombo (lowFreqBox, { "20 Hz", "30 Hz", "60 Hz", "100 Hz" },
                 "FRECUENCIA DE GRAVES (CPS): Selecciona la frecuencia grave central para el realce y atenuacion simultanea.");
     lowFreqAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "lowFreq", lowFreqBox);
@@ -234,7 +231,6 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                "ATENUACION DE GRAVES (Low Atten): Recorta ligeramente por encima de la frecuencia elegida, limpiando 200-300 Hz.", 0.0, blueAccent);
     lowAttenAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "lowAtten", lowAttenSlider);
 
-    // --- EQP-1A AGUDOS ---
     setupCombo (highFreqBox, { "3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz" },
                 "FRECUENCIA REALCE AGUDOS (KCS): Elige la frecuencia de campana ancha para dar brillo o aire sedoso.");
     highFreqAtt = std::make_unique<ComboAtt> (audioProcessor.apvts, "highFreq", highFreqBox);
@@ -255,7 +251,6 @@ PultecLilacProAudioProcessorEditor::PultecLilacProAudioProcessorEditor (PultecLi
                "ATENUACION DE AGUDOS (High Atten): Suaviza agudos asperos o excesivos en el extremo superior.", 0.0, lilacAccent);
     highAttenAtt = std::make_unique<SliderAtt> (audioProcessor.apvts, "highAtten", highAttenSlider);
 
-    // --- MEQ-5 MEDIOS ---
     addAndMakeVisible (meqActiveBtn);
     meqActiveAtt = std::make_unique<ButtonAtt> (audioProcessor.apvts, "meqActive", meqActiveBtn);
     registerHelp (&meqActiveBtn, "ACTIVAR MEDIOS MEQ-5: Enciende el modulo clasico de medios Pultec MEQ-5 (dos realces y un recorte central).");
@@ -612,7 +607,6 @@ void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
     g.setColour (juce::Colour (0xff151923));
     g.fillRect (0, 44, 1140, 38);
 
-    // Grafica espectral + curva EQ
     juce::Rectangle<float> curveArea (14.0f, 90.0f, 874.0f, 134.0f);
     g.setColour (juce::Colour (0xff10131b));
     g.fillRoundedRectangle (curveArea, 8.0f);
@@ -681,8 +675,8 @@ void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
         {
             float normX = (float) i / (float) (freqs.size() - 1);
             float px = curveArea.getX() + 6.0f + normX * (curveArea.getWidth() - 12.0f);
-            float clampedDb = juce::jlimit (-18.0f, 18.0f, mags[i]);
-            float py = zeroY - (clampedDb / 18.0f) * (curveArea.getHeight() * 0.42f);
+            float clampedDb = juce::jlimit (-22.0f, 22.0f, mags[i]);
+            float py = zeroY - (clampedDb / 22.0f) * (curveArea.getHeight() * 0.43f);
             if (i == 0) eqPath.startNewSubPath (px, py);
             else eqPath.lineTo (px, py);
         }
@@ -702,7 +696,6 @@ void PultecLilacProAudioProcessorEditor::paint (juce::Graphics& g)
         g.drawText (title, area.getX() + 10, area.getY() + 6, area.getWidth() - 20, 20, juce::Justification::centredLeft);
     };
 
-    // Paneles principales: HLF-3C (HPF/LPF), EQP-1A Graves, EQP-1A Agudos, MEQ-5 Medios y Master
     drawPanel ({ 14, 234, 212, 250 }, "FILTROS HLF-3C (HP / LP)", juce::Colour (0xffa3be8c));
     drawPanel ({ 236, 234, 260, 250 }, "EQP-1A GRAVES (CPS)", juce::Colour (0xff5e81ac));
     drawPanel ({ 506, 234, 382, 250 }, "EQP-1A AGUDOS (KCS)", juce::Colour (0xffb48ead));
@@ -787,7 +780,6 @@ void PultecLilacProAudioProcessorEditor::resized()
                      juce::jmax (1, juce::roundToInt (h * sy)));
     };
 
-    // Barra superior 1: Presets, A/B, Undo/Redo, Smart Assist (1s - 15s)
     setScaledBounds (bypassBtn, 224, 8, 68, 26);
     setScaledBounds (presetCategoryBox, 296, 8, 114, 26);
     setScaledBounds (presetItemBox, 414, 8, 150, 26);
@@ -802,13 +794,11 @@ void PultecLilacProAudioProcessorEditor::resized()
     setScaledBounds (smartTimeBox, 989, 8, 48, 26);
     setScaledBounds (smartAssistBtn, 1040, 8, 86, 26);
 
-    // Barra superior 2: Fase, Estereo M/S, Escucha Banda, Espectro Pre/Post
     setScaledBounds (phaseModeBox, 14, 50, 235, 26);
     setScaledBounds (stereoModeBox, 259, 50, 265, 26);
     setScaledBounds (soloBandBox, 534, 50, 210, 26);
     setScaledBounds (showPreSpectrumBtn, 754, 50, 145, 26);
 
-    // Panel HLF-3C: 2 knobs dedicados (HPF y LPF) + selectores de pendiente (6, 12, 18, 24 dB/oct)
     setScaledBounds (hpfFreqLabel, 20, 266, 96, 16);
     setScaledBounds (hpfFreqSlider, 20, 284, 96, 128);
     setScaledBounds (hpfSlopeBox, 24, 422, 88, 24);
@@ -817,14 +807,12 @@ void PultecLilacProAudioProcessorEditor::resized()
     setScaledBounds (lpfFreqSlider, 124, 284, 96, 128);
     setScaledBounds (lpfSlopeBox, 128, 422, 88, 24);
 
-    // Panel EQP-1A Graves (CPS)
     setScaledBounds (lowFreqBox, 306, 262, 120, 26);
     setScaledBounds (lowBoostLabel, 248, 296, 114, 18);
     setScaledBounds (lowBoostSlider, 248, 314, 114, 148);
     setScaledBounds (lowAttenLabel, 370, 296, 114, 18);
     setScaledBounds (lowAttenSlider, 370, 314, 114, 148);
 
-    // Panel EQP-1A Agudos (KCS)
     setScaledBounds (highFreqBox, 558, 262, 118, 26);
     setScaledBounds (highAttenSelBox, 760, 262, 116, 26);
 
@@ -837,7 +825,6 @@ void PultecLilacProAudioProcessorEditor::resized()
     setScaledBounds (highAttenLabel, 762, 296, 118, 18);
     setScaledBounds (highAttenSlider, 762, 314, 118, 148);
 
-    // Panel MEQ-5 Medios
     setScaledBounds (meqActiveBtn, 720, 500, 154, 24);
 
     setScaledBounds (meqLowFreqBox, 108, 524, 125, 24);
@@ -852,7 +839,6 @@ void PultecLilacProAudioProcessorEditor::resized()
     setScaledBounds (meqHighLabel, 663, 550, 135, 16);
     setScaledBounds (meqHighSlider, 663, 566, 135, 136);
 
-    // Panel Master / Valvulas
     setScaledBounds (inputLabel, 914, 118, 92, 16);
     setScaledBounds (inputSlider, 914, 134, 92, 98);
 

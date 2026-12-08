@@ -39,6 +39,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout PultecLilacProAudioProcessor
     params.push_back (std::make_unique<juce::AudioParameterChoice> ("lpfSlope", "LPF Slope",
         juce::StringArray { "6 dB/oct", "12 dB/oct", "18 dB/oct", "24 dB/oct" }, 1));
 
+    params.push_back (std::make_unique<juce::AudioParameterBool> ("lowActive", "EQP Low Active", true));
     params.push_back (std::make_unique<juce::AudioParameterChoice> ("lowFreq", "Low Frequency",
         juce::StringArray { "20 Hz", "30 Hz", "60 Hz", "100 Hz" }, 2));
     params.push_back (std::make_unique<juce::AudioParameterFloat> ("lowBoost", "Low Boost",
@@ -46,6 +47,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout PultecLilacProAudioProcessor
     params.push_back (std::make_unique<juce::AudioParameterFloat> ("lowAtten", "Low Atten",
         juce::NormalisableRange<float> (0.0f, 10.0f, 0.05f), 0.0f));
 
+    params.push_back (std::make_unique<juce::AudioParameterBool> ("highActive", "EQP High Active", true));
     params.push_back (std::make_unique<juce::AudioParameterChoice> ("highFreq", "High Boost Freq",
         juce::StringArray { "3 kHz", "4 kHz", "5 kHz", "8 kHz", "10 kHz", "12 kHz", "16 kHz" }, 4));
     params.push_back (std::make_unique<juce::AudioParameterFloat> ("highBoost", "High Boost",
@@ -220,15 +222,17 @@ void PultecLilacProAudioProcessor::updateFilters (double effectiveSampleRate)
     float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
     int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lpfSlope")));
 
+    bool lowOn = *apvts.getRawParameterValue ("lowActive") > 0.5f;
     int lowIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lowFreq")));
-    float lowBoostVal = *apvts.getRawParameterValue ("lowBoost");
-    float lowAttenVal = *apvts.getRawParameterValue ("lowAtten");
+    float lowBoostVal = lowOn ? *apvts.getRawParameterValue ("lowBoost") : 0.0f;
+    float lowAttenVal = lowOn ? *apvts.getRawParameterValue ("lowAtten") : 0.0f;
 
+    bool highOn = *apvts.getRawParameterValue ("highActive") > 0.5f;
     int highIdx = juce::jlimit (0, 6, static_cast<int> (*apvts.getRawParameterValue ("highFreq")));
-    float highBoostVal = *apvts.getRawParameterValue ("highBoost");
+    float highBoostVal = highOn ? *apvts.getRawParameterValue ("highBoost") : 0.0f;
     float bwVal = *apvts.getRawParameterValue ("highBandwidth");
     int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("highAttenSel")));
-    float highAttenVal = *apvts.getRawParameterValue ("highAtten");
+    float highAttenVal = highOn ? *apvts.getRawParameterValue ("highAtten") : 0.0f;
 
     bool meqOn = *apvts.getRawParameterValue ("meqActive") > 0.5f;
     int mLowIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqLowPeakFreq")));
@@ -371,8 +375,8 @@ void PultecLilacProAudioProcessor::rebuildLinearPhaseIR()
 
     const char* eqIds[] = {
         "hpfFreqHz", "hpfSlope", "lpfFreqHz", "lpfSlope",
-        "lowFreq", "lowBoost", "lowAtten",
-        "highFreq", "highBoost", "highBandwidth", "highAttenSel", "highAtten",
+        "lowActive", "lowFreq", "lowBoost", "lowAtten",
+        "highActive", "highFreq", "highBoost", "highBandwidth", "highAttenSel", "highAtten",
         "meqActive", "meqLowPeakFreq", "meqLowPeak", "meqDipFreq", "meqDip",
         "meqHighPeakFreq", "meqHighPeak", "analogTolerance", "stereoMode"
     };
@@ -892,15 +896,17 @@ void PultecLilacProAudioProcessor::getMagnitudeResponseCurve (std::vector<float>
     bool hpfOn = hpfHz > 20.5f;
     bool lpfOn = lpfHz < 19950.0f;
 
+    bool lowOn = *apvts.getRawParameterValue ("lowActive") > 0.5f;
     int lowIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lowFreq")));
-    float lowBoostVal = *apvts.getRawParameterValue ("lowBoost");
-    float lowAttenVal = *apvts.getRawParameterValue ("lowAtten");
+    float lowBoostVal = lowOn ? *apvts.getRawParameterValue ("lowBoost") : 0.0f;
+    float lowAttenVal = lowOn ? *apvts.getRawParameterValue ("lowAtten") : 0.0f;
 
+    bool highOn = *apvts.getRawParameterValue ("highActive") > 0.5f;
     int highIdx = juce::jlimit (0, 6, static_cast<int> (*apvts.getRawParameterValue ("highFreq")));
-    float highBoostVal = *apvts.getRawParameterValue ("highBoost");
+    float highBoostVal = highOn ? *apvts.getRawParameterValue ("highBoost") : 0.0f;
     float bwVal = *apvts.getRawParameterValue ("highBandwidth");
     int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("highAttenSel")));
-    float highAttenVal = *apvts.getRawParameterValue ("highAtten");
+    float highAttenVal = highOn ? *apvts.getRawParameterValue ("highAtten") : 0.0f;
 
     bool meqOn = *apvts.getRawParameterValue ("meqActive") > 0.5f;
     int mLowIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqLowPeakFreq")));
@@ -1133,9 +1139,11 @@ void PultecLilacProAudioProcessor::applySmartAssistResults()
     undoManager.beginNewTransaction ("Smart Assist");
     setParam ("hpfFreqHz", targetHpf, 20.0f, 350.0f);
     setParam ("hpfSlope", 1.0f, 0.0f, 3.0f);
+    setParam ("lowActive", 1.0f, 0.0f, 1.0f);
     setParam ("lowFreq", (float) targetLowFreq, 0.0f, 3.0f);
     setParam ("lowBoost", lowBoostVal, 0.0f, 10.0f);
     setParam ("lowAtten", lowAttenVal, 0.0f, 10.0f);
+    setParam ("highActive", 1.0f, 0.0f, 1.0f);
     setParam ("highFreq", (float) targetHighFreq, 0.0f, 6.0f);
     setParam ("highBoost", highBoostVal, 0.0f, 10.0f);
     setParam ("highAtten", highAttenVal, 0.0f, 10.0f);
@@ -1189,9 +1197,11 @@ void PultecLilacProAudioProcessor::loadFactoryPreset (int index, const std::vect
     apply ("hpfSlope", (float) p.hpfSlopeIdx);
     apply ("lpfFreqHz", p.lpfFreqHz);
     apply ("lpfSlope", (float) p.lpfSlopeIdx);
+    apply ("lowActive", p.lowActive ? 1.0f : 0.0f);
     apply ("lowFreq", (float) p.lowFreqIdx);
     apply ("lowBoost", p.lowBoost);
     apply ("lowAtten", p.lowAtten);
+    apply ("highActive", p.highActive ? 1.0f : 0.0f);
     apply ("highFreq", (float) p.highFreqIdx);
     apply ("highBoost", p.highBoost);
     apply ("highBandwidth", p.highBandwidth);
@@ -1228,6 +1238,7 @@ void PultecLilacProAudioProcessor::getStateInformation (juce::MemoryBlock& destD
     auto state = apvts.copyState();
     state.setProperty ("editorW", savedEditorWidth, nullptr);
     state.setProperty ("editorH", savedEditorHeight, nullptr);
+    state.setProperty ("themeIdx", savedThemeIndex, nullptr);
     std::unique_ptr<juce::XmlElement> xml (state.createXml());
     copyXmlToBinary (*xml, destData);
 }
@@ -1240,6 +1251,7 @@ void PultecLilacProAudioProcessor::setStateInformation (const void* data, int si
         auto tree = juce::ValueTree::fromXml (*xmlState);
         if (tree.hasProperty ("editorW")) savedEditorWidth = (int) tree.getProperty ("editorW");
         if (tree.hasProperty ("editorH")) savedEditorHeight = (int) tree.getProperty ("editorH");
+        if (tree.hasProperty ("themeIdx")) savedThemeIndex = (int) tree.getProperty ("themeIdx");
         apvts.replaceState (tree);
     }
 }

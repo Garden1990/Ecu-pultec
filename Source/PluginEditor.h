@@ -3,6 +3,25 @@
 #include "PluginProcessor.h"
 #include <map>
 
+struct UiThemeColors
+{
+    juce::Colour bgTop;
+    juce::Colour bgBottom;
+    juce::Colour topBar;
+    juce::Colour subBar;
+    juce::Colour panelBg;
+    juce::Colour screenBg;
+    juce::Colour gridLine;
+    juce::Colour titleAccent;
+    juce::Colour lowAccent;
+    juce::Colour highAccent;
+    juce::Colour midAccent;
+    juce::Colour filterAccent;
+    juce::Colour masterAccent;
+    juce::Colour curveLine;
+    juce::Colour postSpecFill;
+};
+
 class VintageKnobLookAndFeel : public juce::LookAndFeel_V4
 {
 public:
@@ -28,6 +47,8 @@ public:
 
 private:
     void timerCallback() override;
+    void applyTheme (int themeIdx);
+    UiThemeColors getThemePalette (int themeIdx) const;
     void setupKnob (juce::Slider& slider, juce::Label& label, const juce::String& name,
                     const juce::String& helpText, double defaultVal, juce::Colour accent);
     void setupCombo (juce::ComboBox& box, const juce::StringArray& items, const juce::String& helpText);
@@ -40,17 +61,18 @@ private:
 
     PultecLilacProAudioProcessor& audioProcessor;
     VintageKnobLookAndFeel vintageLNF;
+    UiThemeColors currentTheme;
 
     juce::ToggleButton bypassBtn { "BYPASS" };
     juce::ComboBox presetCategoryBox, presetItemBox;
     juce::TextButton savePresetBtn { "Guardar" };
     juce::TextButton resetAllBtn { "Reset" };
     juce::TextButton slotABtn { "A" }, slotBBtn { "B" }, copyABBtn { "A > B" };
-    juce::TextButton undoBtn { "Deshacer" }, redoBtn { "Rehacer" };
+    juce::TextButton undoBtn { "Undo" }, redoBtn { "Redo" };
     juce::ComboBox smartTargetBox, smartTimeBox;
     juce::TextButton smartAssistBtn { "SMART ASSIST" };
 
-    juce::ComboBox phaseModeBox, stereoModeBox, soloBandBox;
+    juce::ComboBox phaseModeBox, stereoModeBox, soloBandBox, themeBox;
     juce::ToggleButton showPreSpectrumBtn { "Espectro Pre/Post" };
 
     juce::Slider hpfFreqSlider, lpfFreqSlider;
@@ -63,10 +85,12 @@ private:
     juce::ToggleButton gainMatchBtn { "GAIN MATCH" };
     juce::ComboBox analogModeBox, oversamplingBox, headroomBox;
 
+    juce::ToggleButton lowActiveBtn { "ON" };
     juce::ComboBox lowFreqBox;
     juce::Slider lowBoostSlider, lowAttenSlider;
     juce::Label lowBoostLabel, lowAttenLabel;
 
+    juce::ToggleButton highActiveBtn { "ON" };
     juce::ComboBox highFreqBox, highAttenSelBox;
     juce::Slider highBoostSlider, highBandwidthSlider, highAttenSlider;
     juce::Label highBoostLabel, highBandwidthLabel, highAttenLabel;
@@ -86,7 +110,7 @@ private:
     using ComboAtt = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
     using ButtonAtt = juce::AudioProcessorValueTreeState::ButtonAttachment;
 
-    std::unique_ptr<ButtonAtt> bypassAtt, gainMatchAtt, meqActiveAtt;
+    std::unique_ptr<ButtonAtt> bypassAtt, gainMatchAtt, lowActiveAtt, highActiveAtt, meqActiveAtt;
     std::unique_ptr<SliderAtt> hpfFreqAtt, lpfFreqAtt;
     std::unique_ptr<ComboAtt> hpfSlopeAtt, lpfSlopeAtt;
     std::unique_ptr<SliderAtt> inputAtt, outputAtt, tubeAtt, tolAtt, mixAtt;

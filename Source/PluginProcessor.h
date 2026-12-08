@@ -67,6 +67,7 @@ public:
 
     int savedEditorWidth = 1140;
     int savedEditorHeight = 760;
+    int savedThemeIndex = 0;
 
     juce::AudioProcessorValueTreeState apvts;
     juce::UndoManager undoManager;

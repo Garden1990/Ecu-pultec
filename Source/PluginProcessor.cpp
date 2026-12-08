@@ -216,36 +216,36 @@ void PultecLilacProAudioProcessor::updateFilters (double effectiveSampleRate)
     const float meqDipFreqs[] = { 200.0f, 300.0f, 500.0f, 700.0f, 1000.0f, 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f, 7000.0f };
     const float meqHighFreqs[] = { 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f };
 
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("hpfSlope")));
+    float hpfHz = apvts.getRawParameterValue ("hpfFreqHz")->load();
+    int hpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("hpfSlope")->load()));
 
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lpfSlope")));
+    float lpfHz = apvts.getRawParameterValue ("lpfFreqHz")->load();
+    int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("lpfSlope")->load()));
 
-    bool lowOn = *apvts.getRawParameterValue ("lowActive") > 0.5f;
-    int lowIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lowFreq")));
-    float lowBoostVal = lowOn ? *apvts.getRawParameterValue ("lowBoost") : 0.0f;
-    float lowAttenVal = lowOn ? *apvts.getRawParameterValue ("lowAtten") : 0.0f;
+    bool lowOn = apvts.getRawParameterValue ("lowActive")->load() > 0.5f;
+    int lowIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("lowFreq")->load()));
+    float lowBoostVal = lowOn ? apvts.getRawParameterValue ("lowBoost")->load() : 0.0f;
+    float lowAttenVal = lowOn ? apvts.getRawParameterValue ("lowAtten")->load() : 0.0f;
 
-    bool highOn = *apvts.getRawParameterValue ("highActive") > 0.5f;
-    int highIdx = juce::jlimit (0, 6, static_cast<int> (*apvts.getRawParameterValue ("highFreq")));
-    float highBoostVal = highOn ? *apvts.getRawParameterValue ("highBoost") : 0.0f;
-    float bwVal = *apvts.getRawParameterValue ("highBandwidth");
-    int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("highAttenSel")));
-    float highAttenVal = highOn ? *apvts.getRawParameterValue ("highAtten") : 0.0f;
+    bool highOn = apvts.getRawParameterValue ("highActive")->load() > 0.5f;
+    int highIdx = juce::jlimit (0, 6, static_cast<int> (apvts.getRawParameterValue ("highFreq")->load()));
+    float highBoostVal = highOn ? apvts.getRawParameterValue ("highBoost")->load() : 0.0f;
+    float bwVal = apvts.getRawParameterValue ("highBandwidth")->load();
+    int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("highAttenSel")->load()));
+    float highAttenVal = highOn ? apvts.getRawParameterValue ("highAtten")->load() : 0.0f;
 
-    bool meqOn = *apvts.getRawParameterValue ("meqActive") > 0.5f;
-    int mLowIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqLowPeakFreq")));
-    float mLowVal = *apvts.getRawParameterValue ("meqLowPeak");
-    int mDipIdx = juce::jlimit (0, 10, static_cast<int> (*apvts.getRawParameterValue ("meqDipFreq")));
-    float mDipVal = *apvts.getRawParameterValue ("meqDip");
-    int mHighIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqHighPeakFreq")));
-    float mHighVal = *apvts.getRawParameterValue ("meqHighPeak");
+    bool meqOn = apvts.getRawParameterValue ("meqActive")->load() > 0.5f;
+    int mLowIdx = juce::jlimit (0, 4, static_cast<int> (apvts.getRawParameterValue ("meqLowPeakFreq")->load()));
+    float mLowVal = apvts.getRawParameterValue ("meqLowPeak")->load();
+    int mDipIdx = juce::jlimit (0, 10, static_cast<int> (apvts.getRawParameterValue ("meqDipFreq")->load()));
+    float mDipVal = apvts.getRawParameterValue ("meqDip")->load();
+    int mHighIdx = juce::jlimit (0, 4, static_cast<int> (apvts.getRawParameterValue ("meqHighPeakFreq")->load()));
+    float mHighVal = apvts.getRawParameterValue ("meqHighPeak")->load();
 
-    float tol = *apvts.getRawParameterValue ("analogTolerance");
-    int stereoMode = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("stereoMode")));
-    int analogMode = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("analogMode")));
-    float drive = *apvts.getRawParameterValue ("tubeDrive");
+    float tol = apvts.getRawParameterValue ("analogTolerance")->load();
+    int stereoMode = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("stereoMode")->load()));
+    int analogMode = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("analogMode")->load()));
+    float drive = apvts.getRawParameterValue ("tubeDrive")->load();
 
     float baseLowF = lowFreqs[lowIdx];
     float boostLowF = baseLowF * 0.92f;
@@ -381,7 +381,7 @@ void PultecLilacProAudioProcessor::rebuildLinearPhaseIR()
         "meqHighPeakFreq", "meqHighPeak", "analogTolerance", "stereoMode"
     };
     for (auto* id : eqIds)
-        hashFloat (*apvts.getRawParameterValue (id));
+        hashFloat (apvts.getRawParameterValue (id)->load());
 
     if (h == lastParamHash) return;
     lastParamHash = h;
@@ -392,10 +392,10 @@ void PultecLilacProAudioProcessor::rebuildLinearPhaseIR()
 
     updateFilters (lastSampleRate);
 
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("hpfSlope"));
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("lpfSlope"));
+    float hpfHz = apvts.getRawParameterValue ("hpfFreqHz")->load();
+    int hpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("hpfSlope")->load());
+    float lpfHz = apvts.getRawParameterValue ("lpfFreqHz")->load();
+    int lpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("lpfSlope")->load());
     bool hpfOn = hpfHz > 20.5f;
     bool lpfOn = lpfHz < 19950.0f;
 
@@ -472,14 +472,14 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
 
     if (numSamples <= 0 || numCh <= 0) return;
 
-    int phaseMode = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("phaseMode")));
+    int phaseMode = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("phaseMode")->load()));
     if (phaseMode != lastPhaseMode)
     {
         lastPhaseMode = phaseMode;
         setLatencySamples (phaseMode == 2 ? (firOrder / 2) : 0);
     }
 
-    int stereoMode = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("stereoMode")));
+    int stereoMode = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("stereoMode")->load()));
     if (numCh < 2) stereoMode = 0;
 
     if (stereoMode != lastStereoMode)
@@ -558,7 +558,7 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
         }
     }
 
-    bool bypassed = *apvts.getRawParameterValue ("bypass") > 0.5f;
+    bool bypassed = apvts.getRawParameterValue ("bypass")->load() > 0.5f;
     if (bypassed)
     {
         outputLevelDb.store (inDbCur);
@@ -575,15 +575,15 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
     if (numCh == 1)
         dryBuffer.copyFrom (1, 0, buffer, 0, 0, numSamples);
 
-    float inDb = *apvts.getRawParameterValue ("inputGain");
-    float outDb = *apvts.getRawParameterValue ("outputGain");
-    float drive = *apvts.getRawParameterValue ("tubeDrive");
-    int analogMode = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("analogMode")));
-    int soloBand = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("soloBand")));
-    float mixPct = *apvts.getRawParameterValue ("mix") * 0.01f;
-    bool gainMatchOn = *apvts.getRawParameterValue ("gainMatch") > 0.5f;
-    int osIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("oversampling")));
-    int hrIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("headroom")));
+    float inDb = apvts.getRawParameterValue ("inputGain")->load();
+    float outDb = apvts.getRawParameterValue ("outputGain")->load();
+    float drive = apvts.getRawParameterValue ("tubeDrive")->load();
+    int analogMode = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("analogMode")->load()));
+    int soloBand = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("soloBand")->load()));
+    float mixPct = apvts.getRawParameterValue ("mix")->load() * 0.01f;
+    bool gainMatchOn = apvts.getRawParameterValue ("gainMatch")->load() > 0.5f;
+    int osIdx = juce::jlimit (0, 3, static_cast<int> (apvts.getRawParameterValue ("oversampling")->load()));
+    int hrIdx = juce::jlimit (0, 2, static_cast<int> (apvts.getRawParameterValue ("headroom")->load()));
 
     int effectiveOsIdx = (phaseMode == 1) ? juce::jmax (2, osIdx) : osIdx;
     const double osMultipliers[] = { 1.0, 2.0, 4.0, 8.0 };
@@ -615,10 +615,10 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
         }
     }
 
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("hpfSlope"));
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = static_cast<int> (*apvts.getRawParameterValue ("lpfSlope"));
+    float hpfHz = apvts.getRawParameterValue ("hpfFreqHz")->load();
+    int hpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("hpfSlope")->load());
+    float lpfHz = apvts.getRawParameterValue ("lpfFreqHz")->load();
+    int lpfSlopeIdx = static_cast<int> (apvts.getRawParameterValue ("lpfSlope")->load());
     bool hpfOn = hpfHz > 20.5f;
     bool lpfOn = lpfHz < 19950.0f;
 
@@ -680,588 +680,4 @@ void PultecLilacProAudioProcessor::processBlock (juce::AudioBuffer<float>& buffe
 
     if (phaseMode == 2 && soloBand == 0)
     {
-        rebuildLinearPhaseIR();
-        juce::dsp::AudioBlock<float> fullBlock (buffer);
-        auto activeBlock = fullBlock.getSubsetChannelBlock (0, (size_t) numCh);
-        juce::dsp::ProcessContextReplacing<float> ctx (activeBlock);
-        linearPhaseConv.process (ctx);
-    }
-    else if (phaseMode == 0)
-    {
-        updateFilters (lastSampleRate);
-        for (int ch = 0; ch < numCh; ++ch)
-            runEQOnChannel (ch, buffer.getWritePointer (ch), numSamples);
-    }
-
-    bool needsOversampling = (phaseMode == 1) || (drive > 0.01f);
-    if (needsOversampling && oversamplers[0] != nullptr)
-    {
-        int activeOs = (drive > 0.01f) ? effectiveOsIdx : (phaseMode == 1 ? 2 : 0);
-        updateFilters (lastSampleRate * osMultipliers[activeOs]);
-
-        juce::dsp::AudioBlock<float> fullBlock (buffer);
-        auto subBlock = fullBlock.getSubsetChannelBlock (0, (size_t) numCh);
-        auto osBlock = oversamplers[activeOs]->processSamplesUp (subBlock);
-
-        if (phaseMode == 1)
-        {
-            for (size_t ch = 0; ch < juce::jmin ((size_t) 2, osBlock.getNumChannels()); ++ch)
-                runEQOnChannel ((int) ch, osBlock.getChannelPointer (ch), (int) osBlock.getNumSamples());
-        }
-
-        if (drive > 0.01f)
-        {
-            float driveNorm = drive * 0.1f;
-            float satAmount = 1.0f + driveNorm * (analogMode == 0 ? 0.6f : (analogMode == 1 ? 2.2f : 3.2f));
-            float evenHarm  = driveNorm * (analogMode == 0 ? 0.015f : (analogMode == 1 ? 0.075f : 0.035f));
-
-            for (size_t ch = 0; ch < juce::jmin ((size_t) 2, osBlock.getNumChannels()); ++ch)
-            {
-                float* osData = osBlock.getChannelPointer (ch);
-                for (size_t s = 0; s < osBlock.getNumSamples(); ++s)
-                {
-                    float shaped = (analogMode > 0) ? filters[ch].ironLowPreEmph.processSample (osData[s]) : osData[s];
-                    float x = shaped * calScale * satAmount;
-                    float out;
-                    if (analogMode == 0)
-                        out = x / std::sqrt (1.0f + 0.35f * x * x);
-                    else if (analogMode == 1)
-                        out = std::tanh (x + evenHarm * (x * x)) - evenHarm * 0.15f * std::tanh (x * x);
-                    else
-                        out = std::tanh (x * 1.18f) + 0.09f * std::sin (x * 1.55f) * std::exp (-x * x);
-
-                    float post = (out / satAmount) / calScale;
-                    osData[s] = (analogMode > 0) ? filters[ch].ironLowDeEmph.processSample (post) : post;
-                }
-            }
-        }
-
-        oversamplers[activeOs]->processSamplesDown (subBlock);
-
-        if (drive > 0.01f)
-        {
-            for (int ch = 0; ch < numCh; ++ch)
-            {
-                float* data = buffer.getWritePointer (ch);
-                for (int s = 0; s < numSamples; ++s)
-                    data[s] = filters[ch].dcBlocker.processSample (data[s]);
-            }
-        }
-    }
-
-    if (stereoMode > 0 && numCh >= 2)
-    {
-        float* M = buffer.getWritePointer (0);
-        float* S = buffer.getWritePointer (1);
-        for (int s = 0; s < numSamples; ++s)
-        {
-            float l = (M[s] + S[s]) * 0.70710678f;
-            float r = (M[s] - S[s]) * 0.70710678f;
-            M[s] = l;
-            S[s] = r;
-        }
-    }
-
-    float dryEnergy = 0.0f;
-    float wetEnergy = 0.0f;
-    for (int ch = 0; ch < numCh; ++ch)
-    {
-        const float* dPtr = dryBuffer.getReadPointer (ch);
-        const float* wPtr = buffer.getReadPointer (ch);
-        for (int s = 0; s < numSamples; ++s)
-        {
-            dryEnergy += dPtr[s] * dPtr[s];
-            wetEnergy += wPtr[s] * wPtr[s];
-        }
-    }
-    float alpha = 0.05f;
-    envInSq = (1.0f - alpha) * envInSq + alpha * (dryEnergy / (float) numSamples + 1e-8f);
-    envOutSq = (1.0f - alpha) * envOutSq + alpha * (wetEnergy / (float) numSamples + 1e-8f);
-
-    float targetGmGain = 1.0f;
-    if (gainMatchOn && envInSq > 1e-7f && envOutSq > 1e-7f)
-        targetGmGain = juce::jlimit (0.25f, 4.0f, std::sqrt (envInSq / envOutSq));
-
-    smoothGainMatch.setTargetValue (targetGmGain);
-    currentGainMatchDb.store (juce::Decibels::gainToDecibels (targetGmGain));
-
-    for (int s = 0; s < numSamples; ++s)
-    {
-        float gm   = smoothGainMatch.getNextValue();
-        float gOut = smoothOutputGain.getNextValue();
-        float m    = smoothMix.getNextValue();
-
-        for (int ch = 0; ch < numCh; ++ch)
-        {
-            float dry = dryBuffer.getSample (ch, s);
-            float wet = buffer.getSample (ch, s) * gm * gOut;
-            float res = dry * (1.0f - m) + wet * m;
-            buffer.setSample (ch, s, std::isfinite (res) ? res : 0.0f);
-        }
-    }
-
-    float outRms = 0.0f;
-    float outPeak = 0.0f;
-    double outKWeightedSq = 0.0;
-    for (int ch = 0; ch < numCh; ++ch)
-    {
-        outRms = juce::jmax (outRms, buffer.getRMSLevel (ch, 0, numSamples));
-        outPeak = juce::jmax (outPeak, buffer.getMagnitude (ch, 0, numSamples));
-        const float* rPtr = buffer.getReadPointer (ch);
-        for (int s = 0; s < numSamples; ++s)
-        {
-            float kw = filters[ch].kWeightOutShelf.processSample (rPtr[s]);
-            kw = filters[ch].kWeightOutHpf.processSample (kw);
-            outKWeightedSq += (double) (kw * kw);
-        }
-    }
-    float outDbCur = juce::Decibels::gainToDecibels (outRms + 1e-7f);
-    float outPeakDbCur = juce::Decibels::gainToDecibels (outPeak + 1e-7f);
-    outputLevelDb.store (outDbCur);
-    if (outPeakDbCur > outputPeakHoldDb.load()) outputPeakHoldDb.store (outPeakDbCur);
-    if (outPeak >= 0.999f) outputClipped.store (true);
-
-    float meanOutKSq = (float) (outKWeightedSq / (double) juce::jmax (1, numSamples * numCh));
-    lufsOutSq = (1.0f - lufsAlpha) * lufsOutSq + lufsAlpha * (meanOutKSq + 1e-9f);
-    outputLoudnessLufs.store (-0.691f + 10.0f * std::log10 (lufsOutSq));
-
-    for (int s = 0; s < numSamples; ++s)
-    {
-        float preMono = dryBuffer.getSample (0, s);
-        float postMono = buffer.getSample (0, s);
-        if (numCh > 1)
-        {
-            preMono = 0.5f * (preMono + dryBuffer.getSample (1, s));
-            postMono = 0.5f * (postMono + buffer.getSample (1, s));
-        }
-
-        preFifo[fifoIndex] = preMono;
-        postFifo[fifoIndex] = postMono;
-        fifoIndex++;
-
-        if (fifoIndex >= fftSize)
-        {
-            fifoIndex = 0;
-
-            std::fill (fftData.begin(), fftData.end(), 0.0f);
-            std::copy (preFifo.begin(), preFifo.end(), fftData.begin());
-            window.multiplyWithWindowingTable (fftData.data(), fftSize);
-            forwardFFT.performFrequencyOnlyForwardTransform (fftData.data());
-
-            std::array<float, 64> tmpPre {};
-            for (int b = 0; b < 64; ++b)
-            {
-                float norm = (float) b / 63.0f;
-                float freq = 20.0f * std::pow (1000.0f, norm);
-                int bin = juce::jlimit (1, fftSize / 2 - 1, (int) (freq * fftSize / lastSampleRate));
-                tmpPre[b] = juce::Decibels::gainToDecibels (fftData[bin] / (float) fftSize + 1e-6f);
-            }
-
-            std::fill (fftData.begin(), fftData.end(), 0.0f);
-            std::copy (postFifo.begin(), postFifo.end(), fftData.begin());
-            window.multiplyWithWindowingTable (fftData.data(), fftSize);
-            forwardFFT.performFrequencyOnlyForwardTransform (fftData.data());
-
-            juce::SpinLock::ScopedLockType sl (spectrumLock);
-            for (int b = 0; b < 64; ++b)
-            {
-                float norm = (float) b / 63.0f;
-                float freq = 20.0f * std::pow (1000.0f, norm);
-                int bin = juce::jlimit (1, fftSize / 2 - 1, (int) (freq * fftSize / lastSampleRate));
-                float postDb = juce::Decibels::gainToDecibels (fftData[bin] / (float) fftSize + 1e-6f);
-
-                preSpectrumBins[b] = preSpectrumBins[b] * 0.72f + tmpPre[b] * 0.28f;
-                postSpectrumBins[b] = postSpectrumBins[b] * 0.72f + postDb * 0.28f;
-            }
-        }
-    }
-}
-
-void PultecLilacProAudioProcessor::getMagnitudeResponseCurve (std::vector<float>& frequencies, std::vector<float>& magnitudesDb) const
-{
-    const double sr = (lastSampleRate > 1000.0) ? lastSampleRate : 44100.0;
-    const float nyquistSafe = static_cast<float> (sr) * 0.48f;
-
-    const float lowFreqs[] = { 20.0f, 30.0f, 60.0f, 100.0f };
-    const float highBoostFreqs[] = { 3000.0f, 4000.0f, 5000.0f, 8000.0f, 10000.0f, 12000.0f, 16000.0f };
-    const float highAttenFreqs[] = { 5000.0f, 10000.0f, 20000.0f };
-    const float meqLowFreqs[] = { 200.0f, 300.0f, 500.0f, 700.0f, 1000.0f };
-    const float meqDipFreqs[] = { 200.0f, 300.0f, 500.0f, 700.0f, 1000.0f, 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f, 7000.0f };
-    const float meqHighFreqs[] = { 1500.0f, 2000.0f, 3000.0f, 4000.0f, 5000.0f };
-
-    float hpfHz = *apvts.getRawParameterValue ("hpfFreqHz");
-    int hpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("hpfSlope")));
-    float lpfHz = *apvts.getRawParameterValue ("lpfFreqHz");
-    int lpfSlopeIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lpfSlope")));
-    bool hpfOn = hpfHz > 20.5f;
-    bool lpfOn = lpfHz < 19950.0f;
-
-    bool lowOn = *apvts.getRawParameterValue ("lowActive") > 0.5f;
-    int lowIdx = juce::jlimit (0, 3, static_cast<int> (*apvts.getRawParameterValue ("lowFreq")));
-    float lowBoostVal = lowOn ? *apvts.getRawParameterValue ("lowBoost") : 0.0f;
-    float lowAttenVal = lowOn ? *apvts.getRawParameterValue ("lowAtten") : 0.0f;
-
-    bool highOn = *apvts.getRawParameterValue ("highActive") > 0.5f;
-    int highIdx = juce::jlimit (0, 6, static_cast<int> (*apvts.getRawParameterValue ("highFreq")));
-    float highBoostVal = highOn ? *apvts.getRawParameterValue ("highBoost") : 0.0f;
-    float bwVal = *apvts.getRawParameterValue ("highBandwidth");
-    int highAttenIdx = juce::jlimit (0, 2, static_cast<int> (*apvts.getRawParameterValue ("highAttenSel")));
-    float highAttenVal = highOn ? *apvts.getRawParameterValue ("highAtten") : 0.0f;
-
-    bool meqOn = *apvts.getRawParameterValue ("meqActive") > 0.5f;
-    int mLowIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqLowPeakFreq")));
-    float mLowVal = *apvts.getRawParameterValue ("meqLowPeak");
-    int mDipIdx = juce::jlimit (0, 10, static_cast<int> (*apvts.getRawParameterValue ("meqDipFreq")));
-    float mDipVal = *apvts.getRawParameterValue ("meqDip");
-    int mHighIdx = juce::jlimit (0, 4, static_cast<int> (*apvts.getRawParameterValue ("meqHighPeakFreq")));
-    float mHighVal = *apvts.getRawParameterValue ("meqHighPeak");
-
-    juce::dsp::IIR::Coefficients<float>::Ptr cHpf1, cHpf2, cLpf1, cLpf2;
-    float hpF = juce::jmin (hpfHz, nyquistSafe);
-    if (hpfSlopeIdx == 0)      cHpf1 = juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass (sr, hpF);
-    else if (hpfSlopeIdx == 1) cHpf1 = juce::dsp::IIR::Coefficients<float>::makeHighPass (sr, hpF, 0.7071f);
-    else if (hpfSlopeIdx == 2) { cHpf1 = juce::dsp::IIR::Coefficients<float>::makeHighPass (sr, hpF, 1.0f); cHpf2 = juce::dsp::IIR::Coefficients<float>::makeFirstOrderHighPass (sr, hpF); }
-    else                       { cHpf1 = juce::dsp::IIR::Coefficients<float>::makeHighPass (sr, hpF, 0.7071f); cHpf2 = juce::dsp::IIR::Coefficients<float>::makeHighPass (sr, hpF, 0.7071f); }
-
-    float lpF = juce::jmin (lpfHz, nyquistSafe);
-    if (lpfSlopeIdx == 0)      cLpf1 = juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass (sr, lpF);
-    else if (lpfSlopeIdx == 1) cLpf1 = juce::dsp::IIR::Coefficients<float>::makeLowPass (sr, lpF, 0.7071f);
-    else if (lpfSlopeIdx == 2) { cLpf1 = juce::dsp::IIR::Coefficients<float>::makeLowPass (sr, lpF, 1.0f); cLpf2 = juce::dsp::IIR::Coefficients<float>::makeFirstOrderLowPass (sr, lpF); }
-    else                       { cLpf1 = juce::dsp::IIR::Coefficients<float>::makeLowPass (sr, lpF, 0.7071f); cLpf2 = juce::dsp::IIR::Coefficients<float>::makeLowPass (sr, lpF, 0.7071f); }
-
-    float baseLowF = lowFreqs[lowIdx];
-    auto cLowBoost = juce::dsp::IIR::Coefficients<float>::makeLowShelf (sr, juce::jmin (baseLowF * 0.92f, nyquistSafe), 0.65f, juce::Decibels::decibelsToGain (lowBoostVal * 1.35f));
-    auto cLowAtten = juce::dsp::IIR::Coefficients<float>::makeLowShelf (sr, juce::jmin (baseLowF * 1.85f, nyquistSafe), 0.58f, juce::Decibels::decibelsToGain (-lowAttenVal * 1.65f));
-
-    float highQ = juce::jmap (bwVal, 0.0f, 1.0f, 1.65f, 0.42f);
-    auto cHighBoost = juce::dsp::IIR::Coefficients<float>::makePeakFilter (sr, juce::jmin (highBoostFreqs[highIdx], nyquistSafe), highQ, juce::Decibels::decibelsToGain (highBoostVal * 1.6f));
-    auto cHighAtten = juce::dsp::IIR::Coefficients<float>::makeHighShelf (sr, juce::jmin (highAttenFreqs[highAttenIdx], nyquistSafe), 0.60f, juce::Decibels::decibelsToGain (-highAttenVal * 1.5f));
-
-    juce::dsp::IIR::Coefficients<float>::Ptr cMeqLow, cMeqDip, cMeqHigh;
-    if (meqOn)
-    {
-        cMeqLow  = juce::dsp::IIR::Coefficients<float>::makePeakFilter (sr, juce::jmin (meqLowFreqs[mLowIdx], nyquistSafe), 1.1f, juce::Decibels::decibelsToGain (mLowVal));
-        cMeqDip  = juce::dsp::IIR::Coefficients<float>::makePeakFilter (sr, juce::jmin (meqDipFreqs[mDipIdx], nyquistSafe), 1.4f, juce::Decibels::decibelsToGain (-mDipVal * 1.1f));
-        cMeqHigh = juce::dsp::IIR::Coefficients<float>::makePeakFilter (sr, juce::jmin (meqHighFreqs[mHighIdx], nyquistSafe), 1.1f, juce::Decibels::decibelsToGain (mHighVal));
-    }
-
-    const int numPoints = 180;
-    frequencies.resize (numPoints);
-    magnitudesDb.resize (numPoints);
-
-    for (int i = 0; i < numPoints; ++i)
-    {
-        float t = (float) i / (float) (numPoints - 1);
-        float freq = 20.0f * std::pow (1000.0f, t);
-        frequencies[i] = freq;
-
-        double evalFreq = juce::jmin ((double) freq, sr * 0.49);
-        double mag = 1.0;
-
-        if (hpfOn && cHpf1 != nullptr)
-        {
-            mag *= cHpf1->getMagnitudeForFrequency (evalFreq, sr);
-            if (hpfSlopeIdx >= 2 && cHpf2 != nullptr)
-                mag *= cHpf2->getMagnitudeForFrequency (evalFreq, sr);
-        }
-        if (lpfOn && cLpf1 != nullptr)
-        {
-            mag *= cLpf1->getMagnitudeForFrequency (evalFreq, sr);
-            if (lpfSlopeIdx >= 2 && cLpf2 != nullptr)
-                mag *= cLpf2->getMagnitudeForFrequency (evalFreq, sr);
-        }
-
-        mag *= cLowBoost->getMagnitudeForFrequency (evalFreq, sr);
-        mag *= cLowAtten->getMagnitudeForFrequency (evalFreq, sr);
-        mag *= cHighBoost->getMagnitudeForFrequency (evalFreq, sr);
-        mag *= cHighAtten->getMagnitudeForFrequency (evalFreq, sr);
-
-        if (meqOn)
-        {
-            mag *= cMeqLow->getMagnitudeForFrequency (evalFreq, sr);
-            mag *= cMeqDip->getMagnitudeForFrequency (evalFreq, sr);
-            mag *= cMeqHigh->getMagnitudeForFrequency (evalFreq, sr);
-        }
-
-        magnitudesDb[i] = static_cast<float> (juce::Decibels::gainToDecibels (mag + 1e-9));
-    }
-}
-
-void PultecLilacProAudioProcessor::getSpectrumData (std::array<float, 64>& outPreBins, std::array<float, 64>& outPostBins) const
-{
-    juce::SpinLock::ScopedLockType sl (spectrumLock);
-    outPreBins = preSpectrumBins;
-    outPostBins = postSpectrumBins;
-}
-
-juce::File PultecLilacProAudioProcessor::getUserPresetsFolder() const
-{
-    auto dir = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory)
-                   .getChildFile ("Lilac Audio")
-                   .getChildFile ("Pultec-1A Lilac Pro")
-                   .getChildFile ("User Presets");
-    if (! dir.exists())
-        dir.createDirectory();
-    return dir;
-}
-
-bool PultecLilacProAudioProcessor::saveUserPreset (const juce::String& presetName)
-{
-    auto cleanName = juce::File::createLegalFileName (presetName.trim());
-    if (cleanName.isEmpty()) return false;
-
-    auto file = getUserPresetsFolder().getChildFile (cleanName + ".xml");
-    auto state = apvts.copyState();
-    std::unique_ptr<juce::XmlElement> xml (state.createXml());
-    return xml->writeTo (file);
-}
-
-bool PultecLilacProAudioProcessor::loadUserPreset (const juce::File& file, const std::vector<juce::String>& lockedParamIDs)
-{
-    if (! file.existsAsFile()) return false;
-    std::unique_ptr<juce::XmlElement> xml (juce::XmlDocument::parse (file));
-    if (xml == nullptr || ! xml->hasTagName (apvts.state.getType())) return false;
-
-    auto loadedTree = juce::ValueTree::fromXml (*xml);
-    for (int i = 0; i < loadedTree.getNumChildren(); ++i)
-    {
-        auto child = loadedTree.getChild (i);
-        juce::String id = child.getProperty ("id").toString();
-        if (std::find (lockedParamIDs.begin(), lockedParamIDs.end(), id) == lockedParamIDs.end())
-        {
-            if (auto* param = apvts.getParameter (id))
-            {
-                float val = (float) child.getProperty ("value");
-                param->setValueNotifyingHost (param->convertTo0to1 (val));
-            }
-        }
-    }
-    return true;
-}
-
-juce::Array<juce::File> PultecLilacProAudioProcessor::getUserPresetFiles() const
-{
-    return getUserPresetsFolder().findChildFiles (juce::File::findFiles, false, "*.xml");
-}
-
-void PultecLilacProAudioProcessor::startSmartAnalysis (int targetInstrumentType, int durationSeconds)
-{
-    int clampedSec = juce::jlimit (1, 15, durationSeconds);
-    analysisTarget = targetInstrumentType;
-    analysisSamplesCount = 0;
-    analysisSamplesTarget = juce::jmax (1, static_cast<int> (lastSampleRate * (double) clampedSec));
-    sumLowEnergy = sumLowMidEnergy = sumHighMidEnergy = sumHighEnergy = sumTotalEnergy = 0.0;
-    anLowFilter.reset();
-    anLowMidFilter.reset();
-    anHighMidFilter.reset();
-    anHighFilter.reset();
-    analysisProgress.store (0.0f);
-    analyzing.store (true);
-}
-
-void PultecLilacProAudioProcessor::applySmartAssistResults()
-{
-    if (sumTotalEnergy < 1e-10) return;
-
-    double totDb  = 10.0 * std::log10 (sumTotalEnergy   / (double) analysisSamplesCount + 1e-12);
-    double lowDb  = 10.0 * std::log10 (sumLowEnergy     / (double) analysisSamplesCount + 1e-12) - totDb;
-    double lMidDb = 10.0 * std::log10 (sumLowMidEnergy  / (double) analysisSamplesCount + 1e-12) - totDb;
-    double hMidDb = 10.0 * std::log10 (sumHighMidEnergy / (double) analysisSamplesCount + 1e-12) - totDb;
-    double highDb = 10.0 * std::log10 (sumHighEnergy    / (double) analysisSamplesCount + 1e-12) - totDb;
-
-    double refLow  = -8.0, refLMid = -10.0, refHMid = -12.0, refHigh = -18.0;
-    float targetHpf = 20.0f;
-    int targetLowFreq = 2;
-    int targetHighFreq = 4;
-    int targetDipFreq = 2;
-    int targetHMidFreq = 2;
-    int targetAnalog = 1;
-
-    if (analysisTarget == 0) // Voz
-    {
-        refLow = -16.0; refLMid = -11.0; refHMid = -9.0; refHigh = -16.0;
-        targetHpf = (lowDb > -12.0) ? 95.0f : 75.0f;
-        targetLowFreq = 3;
-        targetHighFreq = 5;
-        targetDipFreq = 1;
-        targetHMidFreq = 2;
-        targetAnalog = 1;
-    }
-    else if (analysisTarget == 1) // Bombo / Bajo
-    {
-        refLow = -3.5; refLMid = -11.5; refHMid = -16.0; refHigh = -24.0;
-        targetHpf = (lowDb > -2.0) ? 30.0f : 24.0f;
-        targetLowFreq = (lowDb < -5.0) ? 1 : 2;
-        targetHighFreq = 1;
-        targetDipFreq = 2;
-        targetHMidFreq = 0;
-        targetAnalog = 2;
-    }
-    else if (analysisTarget == 2) // Guitarras
-    {
-        refLow = -14.0; refLMid = -8.5; refHMid = -9.5; refHigh = -17.0;
-        targetHpf = (lowDb > -10.0) ? 90.0f : 70.0f;
-        targetLowFreq = 3;
-        targetHighFreq = (highDb < -20.0) ? 5 : 2;
-        targetDipFreq = 2;
-        targetHMidFreq = 3;
-        targetAnalog = 1;
-    }
-    else // Mix Bus / Master
-    {
-        refLow = -5.5; refLMid = -10.5; refHMid = -12.5; refHigh = -18.5;
-        targetHpf = 24.0f;
-        targetLowFreq = 1;
-        targetHighFreq = 5;
-        targetDipFreq = 1;
-        targetHMidFreq = 2;
-        targetAnalog = 0;
-    }
-
-    float lowDiff  = static_cast<float> (refLow  - lowDb);
-    float lMidDiff = static_cast<float> (lMidDb  - refLMid);
-    float hMidDiff = static_cast<float> (refHMid - hMidDb);
-    float highDiff = static_cast<float> (refHigh - highDb);
-
-    float lowBoostVal  = juce::jlimit (0.0f, 7.0f, 1.8f + lowDiff * 0.45f);
-    float lowAttenVal  = juce::jlimit (0.0f, 6.0f, 1.2f + lMidDiff * 0.40f);
-    float midDipVal    = juce::jlimit (0.0f, 6.0f, lMidDiff * 0.55f);
-    float midHighVal   = juce::jlimit (0.0f, 5.0f, hMidDiff * 0.45f);
-    float highBoostVal = juce::jlimit (0.0f, 7.0f, 1.5f + highDiff * 0.42f);
-    float highAttenVal = (highDiff < -2.5f) ? juce::jlimit (0.0f, 4.5f, -highDiff * 0.45f) : 0.0f;
-
-    auto setParam = [this] (const juce::String& id, float rawVal, float minV, float maxV)
-    {
-        if (auto* p = apvts.getParameter (id))
-            p->setValueNotifyingHost (p->convertTo0to1 (juce::jlimit (minV, maxV, rawVal)));
-    };
-
-    undoManager.beginNewTransaction ("Smart Assist");
-    setParam ("hpfFreqHz", targetHpf, 20.0f, 350.0f);
-    setParam ("hpfSlope", 1.0f, 0.0f, 3.0f);
-    setParam ("lowActive", 1.0f, 0.0f, 1.0f);
-    setParam ("lowFreq", (float) targetLowFreq, 0.0f, 3.0f);
-    setParam ("lowBoost", lowBoostVal, 0.0f, 10.0f);
-    setParam ("lowAtten", lowAttenVal, 0.0f, 10.0f);
-    setParam ("highActive", 1.0f, 0.0f, 1.0f);
-    setParam ("highFreq", (float) targetHighFreq, 0.0f, 6.0f);
-    setParam ("highBoost", highBoostVal, 0.0f, 10.0f);
-    setParam ("highAtten", highAttenVal, 0.0f, 10.0f);
-
-    bool useMeq = (midDipVal > 0.6f || midHighVal > 0.6f);
-    setParam ("meqActive", useMeq ? 1.0f : 0.0f, 0.0f, 1.0f);
-    setParam ("meqDipFreq", (float) targetDipFreq, 0.0f, 10.0f);
-    setParam ("meqDip", midDipVal, 0.0f, 10.0f);
-    setParam ("meqHighPeakFreq", (float) targetHMidFreq, 0.0f, 4.0f);
-    setParam ("meqHighPeak", midHighVal, 0.0f, 10.0f);
-
-    setParam ("analogMode", (float) targetAnalog, 0.0f, 2.0f);
-    setParam ("gainMatch", 1.0f, 0.0f, 1.0f);
-}
-
-void PultecLilacProAudioProcessor::copyActiveToSlot (int slotIndex)
-{
-    if (slotIndex == 0) slotA = apvts.copyState();
-    else slotB = apvts.copyState();
-}
-
-void PultecLilacProAudioProcessor::switchToSlot (int slotIndex)
-{
-    if (slotIndex == activeSlot) return;
-    copyActiveToSlot (activeSlot);
-    activeSlot = slotIndex;
-    apvts.replaceState (activeSlot == 0 ? slotA.createCopy() : slotB.createCopy());
-}
-
-void PultecLilacProAudioProcessor::loadFactoryPreset (int index, const std::vector<juce::String>& lockedParamIDs)
-{
-    if (index < 0 || index >= (int) presets.size()) return;
-    currentPresetIdx = index;
-    const auto& p = presets[index];
-
-    auto isLocked = [&lockedParamIDs] (const juce::String& id)
-    {
-        return std::find (lockedParamIDs.begin(), lockedParamIDs.end(), id) != lockedParamIDs.end();
-    };
-
-    auto apply = [&] (const juce::String& id, float val)
-    {
-        if (! isLocked (id))
-            if (auto* param = apvts.getParameter (id))
-                param->setValueNotifyingHost (param->convertTo0to1 (val));
-    };
-
-    apply ("inputGain", p.inputGain);
-    apply ("outputGain", p.outputGain);
-    apply ("hpfFreqHz", p.hpfFreqHz);
-    apply ("hpfSlope", (float) p.hpfSlopeIdx);
-    apply ("lpfFreqHz", p.lpfFreqHz);
-    apply ("lpfSlope", (float) p.lpfSlopeIdx);
-    apply ("lowActive", p.lowActive ? 1.0f : 0.0f);
-    apply ("lowFreq", (float) p.lowFreqIdx);
-    apply ("lowBoost", p.lowBoost);
-    apply ("lowAtten", p.lowAtten);
-    apply ("highActive", p.highActive ? 1.0f : 0.0f);
-    apply ("highFreq", (float) p.highFreqIdx);
-    apply ("highBoost", p.highBoost);
-    apply ("highBandwidth", p.highBandwidth);
-    apply ("highAttenSel", (float) p.highAttenSelIdx);
-    apply ("highAtten", p.highAtten);
-    apply ("meqActive", p.meqActive ? 1.0f : 0.0f);
-    apply ("meqLowPeakFreq", (float) p.meqLowPeakFreq);
-    apply ("meqLowPeak", p.meqLowPeak);
-    apply ("meqDipFreq", (float) p.meqDipFreq);
-    apply ("meqDip", p.meqDip);
-    apply ("meqHighPeakFreq", (float) p.meqHighPeakFreq);
-    apply ("meqHighPeak", p.meqHighPeak);
-    apply ("analogMode", (float) p.analogMode);
-    apply ("tubeDrive", p.tubeDrive);
-    apply ("analogTolerance", p.analogTolerance);
-    apply ("stereoMode", (float) p.stereoMode);
-    apply ("phaseMode", (float) p.phaseMode);
-    apply ("mix", p.mix);
-}
-
-int PultecLilacProAudioProcessor::getNumPrograms() { return (int) presets.size(); }
-int PultecLilacProAudioProcessor::getCurrentProgram() { return currentPresetIdx; }
-void PultecLilacProAudioProcessor::setCurrentProgram (int index) { loadFactoryPreset (index, {}); }
-const juce::String PultecLilacProAudioProcessor::getProgramName (int index)
-{
-    if (index >= 0 && index < (int) presets.size())
-        return presets[index].category + " - " + presets[index].name;
-    return {};
-}
-void PultecLilacProAudioProcessor::changeProgramName (int, const juce::String&) {}
-
-void PultecLilacProAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
-{
-    auto state = apvts.copyState();
-    state.setProperty ("editorW", savedEditorWidth, nullptr);
-    state.setProperty ("editorH", savedEditorHeight, nullptr);
-    state.setProperty ("themeIdx", savedThemeIndex, nullptr);
-    std::unique_ptr<juce::XmlElement> xml (state.createXml());
-    copyXmlToBinary (*xml, destData);
-}
-
-void PultecLilacProAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
-{
-    std::unique_ptr<juce::XmlElement> xmlState (getXmlFromBinary (data, sizeInBytes));
-    if (xmlState != nullptr && xmlState->hasTagName (apvts.state.getType()))
-    {
-        auto tree = juce::ValueTree::fromXml (*xmlState);
-        if (tree.hasProperty ("editorW")) savedEditorWidth = (int) tree.getProperty ("editorW");
-        if (tree.hasProperty ("editorH")) savedEditorHeight = (int) tree.getProperty ("editorH");
-        if (tree.hasProperty ("themeIdx")) savedThemeIndex = (int) tree.getProperty ("themeIdx");
-        apvts.replaceState (tree);
-    }
-}
-
-juce::AudioProcessorEditor* PultecLilacProAudioProcessor::createEditor()
-{
-    return new PultecLilacProAudioProcessorEditor (*this);
-}
-
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
-{
-    return new PultecLilacProAudioProcessor();
-}
+        rebuildLinear
